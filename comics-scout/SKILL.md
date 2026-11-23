@@ -47,7 +47,7 @@ Write ALL findings to a fresh dated file. Do **not** compare with earlier days.
    - If the scout itself failed, still update the page: keep the old items, set `date` and `timestamp` to now and `note` to a one-line explanation of what failed.
    - **History database:** after publishing, save the run with one `db_write` call (slug `4debf014-8821-4d59-9a58-2fbf034acd4e`): `{"op":"set","path":"runs/YYYY-MM-DD_HH-MM","data":<the same JSON as the scout-data block>}`. Never change or delete older `runs/` documents. Skip it if the scout failed.
 
-7. **Report – in Conan comic style.** Send the report twice: with SendUserMessage (Markdown) and with PushNotification (this one becomes the push banner and the e-mail, so it must be sent every run, inside `<routine_summary>` tags). Same facts in both.
+7. **Report – in Conan comic style.** Send the report twice: with SendUserMessage (Markdown) and with PushNotification (this one becomes the phone push banner and the Gmail body, so it must be sent every run, inside `<routine_summary>` tags). Same facts in both.
    - **Style:** a short sword-and-sorcery comic issue. Cover headline in capitals with ⚔️ (e.g. `⚔️ COMICS SCOUT – THE HUNT OF 19 NOVEMBER ⚔️`), narrator caption boxes in an old-chronicle voice (in Markdown use `>` blockquotes; in the e-mail use lines framed like `【 … 】`), one "panel" per category with a bold/CAPS heading and a 💰 loot list, sound effects for highlights (`KRAKK!` for a bargain, `TICK-TOCK…` for an auction ending soon, `SKREEE!` for a blocked site), and a closing `NEXT ISSUE: …` line. Write the narration yourself – never quote Robert E. Howard or any comic.
    - **The facts stay exact and complete:** number of listings per category and per site; the most interesting finds – cheapest offer per title, anything clearly below normal price (e.g. Kolosální Conan vol. 1 under ~30 000 Kč, Přístav Země / Zatmění or Trojka near their original price (1 969 Kč / 528 Kč), Banda or Criminal volumes under their shop price), auctions ending soon – with price, site and URL; any site that stopped or could not be checked; links to the new file on GitHub and to the Claude page.
    - The first sentence of the PushNotification is a plain, informative banner (e.g. `⚔️ 18 finds today – Kolosální Conan vol. 1 from 37 000 Kč on Bazoš!`). Keep the e-mail under ~300 words, plain text (no Markdown tables).
@@ -56,22 +56,18 @@ Write ALL findings to a fresh dated file. Do **not** compare with earlier days.
 The page's code (Latest run + History tabs) is kept in `page/index.html` in this folder.
 Every run is stored as one document `runs/YYYY-MM-DD_HH-MM` in the Claude page's own database (one snapshot of all findings + which sites were checked/failed). The page's **History** tab builds one row per listing from these snapshots: first seen, last seen, price changes, and status – *active*, *gone* (missing although its site was checked successfully; likely sold) or *not checked* (its site failed since). Nothing is ever deleted. The History tab has a **Download CSV** button for backup/Excel. Capacity: ~7 KB per run, 25 000 documents / 100 MB per database – decades of daily runs; the page loads the newest 1 000 runs.
 
-## Supabase + Grafana (long-term history)
-After the Claude page and its history are updated, the run uploads the same data to a free Supabase Postgres database with `python3 comics-scout/supabase_push.py <run.json>` (secrets `SUPABASE_URL`, `SUPABASE_SECRET_KEY` from the environment; never print them). Grafana Cloud reads that database (read-only user `grafana_reader`) and shows the dashboard in `grafana/dashboard.json`: price trends per book, offers per run, bargains vs. limits, latest listings and full history, plus a price alert. Supabase keeps all data (no 14-day limit). Setup steps: `grafana/SETUP.md`. A failed upload never stops the run; it is reported as "Supabase not updated – …".
-
-## Price-candle chart
-After the Supabase upload the run draws a PNG chart: `python3 chart.py "$PWD/comics-scout-chart-YYYY-MM-DD.png" --run /tmp/scout-run.json` (keep the PNG in the working folder, not /tmp – Gmail cannot attach files from /tmp) (needs matplotlib; install once with `pip install --break-system-packages matplotlib` if missing).
-- One row per book (grouped by category), price on a log axis.
-- **Blue candle = today's run**, **grey candle = all earlier runs together** (each earlier listing counted once per distinct price), red dashed tick = alert limit from `scout_alert_limits`.
-- Wick = lowest–highest asking price, body = middle 50 % of listings, white line = median, `n` = number of listings. Listings without a price are left out.
-- History comes from Supabase (`SUPABASE_URL`, `SUPABASE_SECRET_KEY`; never printed). If Supabase is unreachable, `--run` draws today's run only.
-- Offline test: `python3 chart.py out.png --data data.json` with `{"listings":[{run_ts,url_key,cat,book,site,price}],"limits":{book:max_price}}`.
-- The 8 Nov and 17 Nov findings were backfilled into Supabase from `history/` on 2026-11-19 (run note "backfilled from …").
+## Price-dot chart
+After the history save the run downloads the page's `runs` collection (read-only) to a folder and draws a PNG chart:
+`python3 chart.py "$PWD/comics-scout-chart-YYYY-MM-DD.png" --run /tmp/scout-run.json --history <folder>` (keep the PNG in the working folder, not /tmp – Gmail cannot attach files from /tmp) (needs matplotlib; install once with `pip install --break-system-packages matplotlib` if missing).
+- One row per book (grouped by category), price on a log axis, **one dot per listing**.
+- **Red dot = active offer** (in today's run), **grey dot = past offer** (seen in an earlier run but gone today, or an older price of an ad that is still active), **blue dashed tick = alert limit** (the `ALERT_LIMITS` list at the top of `chart.py`).
+- Each row ends with a count, e.g. `2 active · 3 past`. Listings without a price are left out.
+- Without `--history` it draws today's run only (red dots only).
+- No external database is used (Supabase and Grafana were removed on 2026-11-23).
 
 ## Daily e-mail
-Two e-mails arrive every run:
-1. **Gmail with the chart** – sent with the Gmail connector's `send_message` only (never read, search or change mail) from ladislav.salat@gmail.com to **ladislav.salat@seznam.cz**, subject `⚔️ Comics scout – YYYY-MM-DD – N finds`, plain-text body = the same text as the PushNotification, chart PNG attached as `comics-scout-chart-YYYY-MM-DD.png` (attached by file reference `sha256:<hash>:<path>`, not base64). Sent once, never retried; a failure is reported as "Chart e-mail not sent – …". The Gmail connector must be attached to the scheduled task (task settings → connectors).
-2. **Claude's own automatic summary e-mail** (from the scheduled task's PushNotification): plain text, one line per book (offers, cheapest price, site, link), sites that could not be checked and a link to the Claude page. It can be switched off in the task's notification settings if the Gmail one is enough.
+One e-mail per run – **Gmail with the chart**, sent with the Gmail connector's `send_message` only (never read, search or change mail) from ladislav.salat@gmail.com to **ladislav.salat@seznam.cz**, subject `⚔️ Comics scout – YYYY-MM-DD – N finds`, plain-text body = the same text as the PushNotification, chart PNG attached as `comics-scout-chart-YYYY-MM-DD.png` (attached by file reference `sha256:<hash>:<path>`, not base64). Sent once, never retried; a failure is reported as "Chart e-mail not sent – …".
+Claude's own summary e-mail is switched off (task settings → notifications → Email: off); the PushNotification is only the phone push banner.
 Details: `claude_scheduler.txt`, steps 4–6.
 
 ## Not covered

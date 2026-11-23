@@ -19,7 +19,7 @@ A scheduled Claude task ("Comics scout daily (cloud)") runs every morning at 6:4
 3. Builds a fresh file `history/listings-YYYY-MM-DD.txt` with **all findings** (no comparison with earlier days) using `report.py` (kept in the run's workspace; the task uses GitHub read-only and pushes nothing).
 4. Updates the Claude page **"Comics scout – latest findings"** (https://claude.ai/artifact/Ad5jGHU2bTPriSMAjBxNow) with the same findings and the run's timestamp (Prague time).
    It also saves the run to the page's database; the page's **History** tab shows every listing ever found (first/last seen, price changes, gone = likely sold) and can export it as CSV.
-5. Draws a price-candle chart (`chart.py`: blue = today, grey = earlier runs, red = alert limit) and e-mails it via Gmail as an attachment to ladislav.salat@seznam.cz; also sends an HTML report, a push notification and Claude's own summary e-mail (one line per book found).
+5. Draws a price-dot chart (`chart.py`: one dot per listing – red = active offer, grey = past offer that is no longer active, blue dashed = alert limit) and e-mails it via Gmail as an attachment to ladislav.salat@seznam.cz – the only e-mail of the run. Also sends an HTML report and a phone push notification.
 
 The full procedure the task follows is in `SKILL.md`.
 
@@ -54,6 +54,7 @@ All searching is polite: one request per term per site, 2–6 s pauses, sites se
 | `search-terms.txt` | One search term per line – add a title here to include it. |
 | `SKILL.md` | Step-by-step instructions the daily task follows. |
 | `claude_scheduler.txt` | The scheduled task's settings (schedule, notifications, full instructions). |
+| `chart.py` | Draws the daily price-dot chart (PNG) from the page's run history. |
 | `history/` | One text file per day with everything found. |
 
 ## Run it yourself
@@ -74,6 +75,3 @@ Only some sites or terms: `python3 scout.py "kolosální conan" --sites bazos,sb
 
 ## The Claude page (`page/index.html`)
 `page/index.html` is a copy of the Claude page "Comics scout – latest findings" (https://claude.ai/artifact/Ad5jGHU2bTPriSMAjBxNow), kept here as the source of its logic: the **Latest run** tab and the **History** tab (built from the `runs/` documents in the page's database; hides sold-out items). The daily run only replaces the JSON in `<script id="scout-data">` on the live page; it does not change this file. When the page's logic is changed, this copy is updated too.
-
-## Grafana dashboard (Supabase)
-Every run is also uploaded to a free Supabase Postgres database (`supabase_push.py`), which Grafana Cloud reads: price trends per book, offers per run, bargains below your limits (with alerts), latest listings and full history. No 14-day limit, because the data lives in Supabase. One-time setup: [`grafana/SETUP.md`](grafana/SETUP.md).
