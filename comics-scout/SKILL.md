@@ -63,7 +63,7 @@ After the history save the run downloads the page's `runs` collection (read-only
 - **Red dot = active offer** (in today's run), **grey dot = past offer** (seen in an earlier run but gone today, or an older price of an ad that is still active), **blue dashed tick = alert limit** (the `ALERT_LIMITS` list at the top of `chart.py`).
 - Each row ends with a count, e.g. `2 active · 3 past`. Listings without a price are left out.
 - Without `--history` it draws today's run only (red dots only).
-- No external database is used (Supabase and Grafana were removed on 2026-11-23).
+- No external database is used; the page's own database is the only history.
 
 ## Daily e-mail
 One e-mail per run – **Gmail with the chart**, sent with the Gmail connector's `send_message` only (never read, search or change mail) from ladislav.salat@gmail.com to **ladislav.salat@seznam.cz**, subject `⚔️ Comics scout – YYYY-MM-DD – N finds`, plain-text body = the same text as the PushNotification, chart PNG attached as `comics-scout-chart-YYYY-MM-DD.png` (attached by file reference `sha256:<hash>:<path>`, not base64). Sent once, never retried; a failure is reported as "Chart e-mail not sent – …".

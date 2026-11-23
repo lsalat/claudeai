@@ -29,13 +29,13 @@ Claude page:        https://claude.ai/artifact/Ad5jGHU2bTPriSMAjBxNow
                     ("Comics scout – latest findings", slug 4debf014-8821-4d59-9a58-2fbf034acd4e)
 Created:            2026-11-08
 Last changed:       2026-11-23 (chart changed from candles to dots – red active, grey past,
-                    blue alert limit; Supabase + Grafana removed completely; only the Gmail
+                    blue alert limit; external database removed; only the Gmail
                     e-mail is sent). Earlier, 2026-11-19: (price-candle chart e-mailed via Gmail as an attachment, with
-                    grey history; 8 + 17 Nov findings backfilled into Supabase; added Criminal by Ed Brubaker – Czech edition; Gmail dropped –
+                    grey history; added Criminal by Ed Brubaker – Czech edition; Gmail dropped –
                     Claude's own summary e-mail with one line per book; run timestamp on the
                     artifact; Kolosální Conan vol. 1 + newer only; mightyboys.cz and
                     comicscentrum.cz removed; history database + History tab;
-                    sold-out / "Vyprodáno" items removed from scope; Supabase upload for Grafana)
+                    sold-out / "Vyprodáno" items removed from scope)
 
 Where to change it: claude.ai -> scheduled tasks -> "Comics scout daily (cloud)",
                     or ask Claude in chat (Claude then updates this file and SKILL.md too).
@@ -53,7 +53,7 @@ EXCLUSION (applies everywhere – listings file, artifact, reports, chart): igno
 
 SOLD OUT is out of scope (applies everywhere – listings file, artifact, history, reports): drop every item that is sold out or unavailable, e.g. marked "Vyprodáno", "Momentálně nedostupné", "Není skladem", "sold out" or "out of stock" (report.py already drops these; remove any it missed).
 
-No external database is used (no Supabase, no Grafana). The only history is the Claude page's own database.
+No external database is used. The only history is the Claude page's own database.
 
 1. Get the scripts: clone the public repo read-only with `git clone https://github.com/lsalat/claudeai.git` (no add_repo, no token, no GH_TOKEN). If the clone fails, do not retry; skip to step 4 and use the failure rule there.
 2. Open comics-scout/SKILL.md on branch main and follow it, EXCEPT: skip its step 1 (add_repo) and its step 5 (commit and push) – never commit or push anything to GitHub – and skip its step 7 (report style); use steps 5 and 6 below instead. In short: run comics-scout/scout.py with comics-scout/search-terms.txt (allow a 15-minute timeout), build a fresh file comics-scout/history/listings-YYYY-MM-DD.txt locally with comics-scout/report.py (today's date, Prague time; ALL findings, no comparison with earlier days), review it, and remove the excluded Conan titles from it.
