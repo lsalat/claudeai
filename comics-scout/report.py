@@ -58,7 +58,7 @@ def excluded_punisher(title):
     t = _plain(title)
     m = re.search(r"punisher\D{0,12}?(\d{1,2})\b", t)
     return bool(m and not 1 <= int(m.group(1)) <= 4)
-SOLD_OUT = re.compile(r"vyprod|nedostupn|není skladem|neni skladem|sold out|out of stock|\bprod[aá]no\b|\bpredan[eé]\b", re.I)
+SOLD_OUT = re.compile(r"vyprod|nedostupn|není skladem|neni skladem|sold out|out of stock|\b(prod[aá]n[oaéeýy]?|prodal[a]?|predan[éeýyáao]?|vypredan[éeýyáao]?|sold|zamluven[oaéeýy]?|rezervov[aá]n[oaéeýy]?)\b", re.I)
 NOISE = ["hell boys","hot boys","star wars","agent jfk","stmívání","garfield","xb-1","fantasy & science","harley","americký upír","comicsy v angličtině","conan doyl","pobřežní piráti","na stopě","crypto"]
 NAMES = {"trhknih":"Trh knih","knihobot":"Knihobot","reknihy":"Reknihy","restorio":"Restorio","antikavion":"Antikavion","bazos":"Bazoš","sbazar":"Sbazar","komiksbazar":"KomiksBazar","antikvariaty":"Antikvariaty.cz","arkham":"Arkham (shop)","ulovknihu":"UlovKnihu","facebook":"Facebook"}
 rows = {"conan":{}, "crypt":{}, "mb":{}, "banda":{}, "criminal":{}, "punisher":{}}; wanted = []; aukro = {"conan":[], "crypt":[], "mb":[], "banda":[], "criminal":[], "punisher":[]}

@@ -358,6 +358,26 @@ def _fb_term_match(term, text_plain):
 
 
 FB_PRICE = re.compile(r"(\d[\d \xa0.]{0,8}\d|\d)\s*(kč|kc|czk|,-|€|eur)(?!\w)", re.I)
+# Sold / no longer available – Czech, Slovak and English ("prodám" = "I sell" does NOT match)
+FB_SOLD = re.compile(r"\b(prod[aá]n[oaéeýy]?|prodal[a]?|vyprod[aá]n[oaéeýy]?|predan[éeýyáao]?|predal[a]?|vypredan[éeýyáao]?|"
+                     r"sold|sold out|out of stock|nen[ií] skladem|nedostupn[éeýyáa]|už nen[ií]|uz neni|zamluven[oaéeýy]?|rezervov[aá]n[oaéeýy]?|rezervace)\b", re.I)
+
+
+def _fb_has_item(line):
+    return bool(FB_PRICE.search(line) or re.search(r"conan|punisher|crypt|banda|criminal|pristav|zatmeni|trojka", _plain(line)))
+
+
+def _fb_post_sold(lines):
+    """The whole post counts as sold if a line says only "PRODÁNO" (or similar), the first line is a sold note
+    that names no item, or a short post (≤ 3 lines) says it anywhere. Otherwise only the lines marked sold are skipped."""
+    if not lines:
+        return False
+    alone = lambda l: FB_SOLD.search(l) and len(re.sub(r"[\W\d_]", "", FB_SOLD.sub("", l))) <= 3  # line is just "PRODÁNO!"
+    if any(alone(l) for l in lines) or (FB_SOLD.search(lines[0]) and not _fb_has_item(lines[0])):
+        return True
+    return len(lines) <= 3 and any(FB_SOLD.search(l) for l in lines)
+
+
 FB_WANTED = re.compile(r"^\W*(hledám|hledam|sháním|shanim|koupím|koupim|poptávám|poptavam|kúpim|hľadám)", re.I)
 
 
@@ -390,8 +410,10 @@ def facebook_run(terms):
             for p in posts or []:
                 text = p.get("text") or ""
                 lines = [l.strip() for l in text.splitlines() if l.strip()] or [text]
+                if _fb_post_sold(lines):   # sold / reserved posts are out of scope
+                    continue
                 for idx, ln in enumerate(lines):
-                    if not _fb_term_match(term, _plain(ln)):
+                    if not _fb_term_match(term, _plain(ln)) or FB_SOLD.search(ln):   # skip items marked sold
                         continue
                     # one listing per matching line, so a post selling several wanted comics shows each one
                     u = p["url"] if idx == 0 else f"{p['url']}#l{idx}"
