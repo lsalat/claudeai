@@ -185,10 +185,10 @@ def build(runs, out):
     lo = 10 ** (math.floor(math.log10(min(allp) * 0.8) * 2) / 2)
     hi = max(allp) * 1.6
 
-    fig_h = 1.3 + 0.42 * len(books)
+    fig_h = 2.0 + 0.62 * len(books)
     plt.rcParams["font.family"] = "DejaVu Sans"
-    fig, ax = plt.subplots(figsize=(10, fig_h), dpi=150)
-    fig.subplots_adjust(left=0.30, right=0.97, top=1 - 0.75 / fig_h, bottom=0.55 / fig_h)
+    fig, ax = plt.subplots(figsize=(13, fig_h), dpi=150)
+    fig.subplots_adjust(left=0.33, right=0.97, top=1 - 1.25 / fig_h, bottom=0.85 / fig_h)
     ax.set_xscale("log")
     ax.set_xlim(lo, hi)
     ax.set_ylim(len(books) - 0.4, -0.6)
@@ -200,11 +200,11 @@ def build(runs, out):
     ax.set_axisbelow(True)
     for s in ax.spines.values():
         s.set_visible(False)
-    ax.tick_params(axis="x", colors=MUT, labelsize=8, length=0)
+    ax.tick_params(axis="x", colors=MUT, labelsize=12, length=0)
     ax.tick_params(axis="y", length=0)
     ax.set_yticks(range(len(books)))
-    ax.set_yticklabels(books, fontsize=8.5, color=SEC)
-    ax.set_xlabel("Asking price (Kč, log scale)", color=MUT, fontsize=8)
+    ax.set_yticklabels(books, fontsize=13, color=SEC)
+    ax.set_xlabel("Asking price (Kč, log scale)", color=MUT, fontsize=12)
 
     def dots(y, vals, color, z):
         # dots at (almost) the same price are stacked slightly up/down so each one stays visible
@@ -218,7 +218,7 @@ def build(runs, out):
             n = len(g)
             for j, v in enumerate(g):
                 off = (j - (n - 1) / 2) * min(0.15, 0.34 / max(n - 1, 1))
-                ax.scatter([v], [y + off], s=34, color=color, edgecolors="white", linewidths=0.8, zorder=z)
+                ax.scatter([v], [y + off], s=60, color=color, edgecolors="white", linewidths=0.8, zorder=z)
 
     prev = None
     for i, b in enumerate(books):
@@ -226,7 +226,7 @@ def build(runs, out):
         if c != prev and i > 0:
             ax.axhline(i - 0.5, color=MUT, lw=0.5, ls=(0, (2, 3)))
         if c != prev:
-            ax.text(-0.43, i - 0.28, c.upper(), transform=ax.get_yaxis_transform(), fontsize=6.5, color=MUT, ha="left")
+            ax.text(-0.49, i - 0.30, c.upper(), transform=ax.get_yaxis_transform(), fontsize=10, weight="bold", color=MUT, ha="left")
         prev = c
         lim = ALERT_LIMITS.get(b)
         if lim:
@@ -238,18 +238,18 @@ def build(runs, out):
         mx = max(act.get(b, []) + past.get(b, []))
         lab = " · ".join(x for x in (f"{len(act[b])} active" if act.get(b) else "",
                                      f"{len(past[b])} past" if past.get(b) else "") if x)
-        ax.text(mx * 1.08, i, lab, va="center", fontsize=7, color=SEC, zorder=6)
+        ax.text(mx * 1.08, i, lab, va="center", fontsize=11, color=SEC, zorder=6)
 
     date = latest[:10]
-    fig.text(0.015, 1 - 0.22 / fig_h, f"Comics scout – offers by price – {date}", fontsize=11, color=INK, weight="bold", va="top")
-    handles = [Line2D([], [], marker="o", ls="", color=RED, markeredgecolor="white", markersize=7, label="Active offer (today)"),
-               Line2D([], [], marker="o", ls="", color=GREY, markeredgecolor="white", markersize=7,
+    fig.text(0.015, 1 - 0.20 / fig_h, f"Comics scout – offers by price – {date}", fontsize=17, color=INK, weight="bold", va="top")
+    handles = [Line2D([], [], marker="o", ls="", color=RED, markeredgecolor="white", markersize=10, label="Active offer (today)"),
+               Line2D([], [], marker="o", ls="", color=GREY, markeredgecolor="white", markersize=10,
                       label=f"Past offer (no longer active, {len(stamps) - 1} earlier runs)"),
                Line2D([], [], color=BLUE, ls=(0, (3, 2)), lw=1.6, label="Alert limit")]
-    fig.legend(handles=handles, loc="upper right", bbox_to_anchor=(0.97, 1 - 0.12 / fig_h), ncol=3, frameon=False, fontsize=7.5,
+    fig.legend(handles=handles, loc="upper left", bbox_to_anchor=(0.005, 1 - 0.58 / fig_h), ncol=3, frameon=False, fontsize=12,
                labelcolor=SEC, handlelength=1.4)
-    fig.text(0.015, 0.012, "One dot = one listing · grey also shows an older price of an ad that is still active · listings without a price not shown",
-             fontsize=6.5, color=MUT)
+    fig.text(0.015, 0.15 / fig_h, "One dot = one listing · grey also shows an older price of an ad that is still active · listings without a price not shown",
+             fontsize=10, color=MUT)
     fig.savefig(out, facecolor="white")
     return len(books), sum(len(v) for v in act.values()), sum(len(v) for v in past.values())
 

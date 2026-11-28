@@ -16,7 +16,7 @@ Schedule (cron):    CRON_TZ=Europe/Prague 43 6 * * *
 Runs in:            Cloud (a fresh session each run; no computer, desktop app or browser needed)
 Model:              claude-opus-5-5
 Permission mode:    auto (runs without asking for approval)
-Notifications:      Push: on   Email: off   Slack: off   (Email off = no Claude summary e-mail; Gmail is the only e-mail)
+Notifications:      Push: off   Email: off   Slack: off   (no phone push – not wanted; Email off = no Claude summary e-mail; Gmail is the only e-mail)
 Daily e-mail:       ONE Gmail message from ladislav.salat@gmail.com to ladislav.salat@seznam.cz with the
                     price-dot chart (PNG) attached (Claude's own summary e-mail is off)
 Chart:              chart.py – one row per book, one dot per listing: red = active offer,
@@ -28,7 +28,7 @@ GitHub repo:        lsalat/claudeai, folder comics-scout/ (branch main)
 Claude page:        https://claude.ai/artifact/Ad5jGHU2bTPriSMAjBxNow
                     ("Comics scout – latest findings", slug 4debf014-8821-4d59-9a58-2fbf034acd4e)
 Created:            2026-11-08
-Last changed:       2026-11-28 (added 6th category Punisher 1–4; Kolosální Conan
+Last changed:       2026-11-28 (bigger fonts in the e-mail chart; phone push off; added 6th category Punisher 1–4; Kolosální Conan
                     narrowed to vol. 1 only). Earlier, 2026-11-23 (chart changed from candles to dots – red active, grey past,
                     blue alert limit; external database removed; only the Gmail
                     e-mail is sent). Earlier, 2026-11-19: (price-candle chart e-mailed via Gmail as an attachment, with
