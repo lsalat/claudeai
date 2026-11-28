@@ -49,6 +49,17 @@
   .btn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:6px 12px;cursor:pointer;font:inherit}
   .down{color:#2e7d32}.up{color:#b4441c}
   .muted{color:var(--muted);font-size:13px}
+  .cat-row td{background:var(--chip);padding:10px}
+  .grp{border:0;background:none;color:var(--ink);font:inherit;font-weight:600;cursor:pointer;padding:4px 0;text-align:left}
+  .cat-row .grp{text-transform:uppercase;letter-spacing:.04em;font-size:13px}
+  .book-row td:first-child{padding-left:22px}
+  .ad-row td:first-child{padding-left:44px}
+  .ad-row td{font-size:14px}
+  .badge{display:inline-block;border-radius:4px;padding:0 6px;font-size:11px;font-weight:600;vertical-align:1px}
+  .badge.new{background:#2e7d32;color:#fff}
+  .badge.warn{background:#fff1d6;color:#8a5a00}
+  .warn{color:#a86b00}
+  @media (prefers-color-scheme:dark){.badge.warn{background:#3a2f1a;color:#e0b050}.warn{color:#e0b050}}
 </style>
 </head>
 <body>
@@ -68,9 +79,11 @@
       <option value="asc">Price: low → high</option>
       <option value="desc">Price: high → low</option>
     </select>
+    <button class="btn" type="button" id="exp">Expand all</button>
+    <button class="btn" type="button" id="col">Collapse all</button>
   </div>
   <table>
-    <thead><tr><th>Title</th><th>Category</th><th>Site</th><th>Place / note</th><th class="price">Price</th></tr></thead>
+    <thead><tr><th>Book / ad</th><th>Offers</th><th>Site</th><th>Place / note</th><th class="price">Price</th></tr></thead>
     <tbody id="rows"></tbody>
   </table>
   <div class="sites" id="sites"></div>
@@ -93,10 +106,12 @@
         <option value="last">Last seen: newest</option>
         <option value="asc">Price: low → high</option>
       </select>
+      <button class="btn" type="button" id="h-exp">Expand all</button>
+      <button class="btn" type="button" id="h-col">Collapse all</button>
       <button class="btn" type="button" id="h-csv">Download CSV</button>
     </div>
     <table>
-      <thead><tr><th>Title</th><th>Category</th><th>Site</th><th>First seen</th><th>Last seen</th><th>Status</th><th class="price">Price now</th><th class="price">Change</th></tr></thead>
+      <thead><tr><th>Book / ad</th><th>Offers</th><th>Site</th><th>First seen</th><th>Last seen</th><th>Status</th><th class="price">Price now</th><th class="price">Change</th></tr></thead>
       <tbody id="h-rows"></tbody>
     </table>
     <p class="muted" id="h-foot"></p>
@@ -104,291 +119,137 @@
 </div>
 
 <!-- SCOUT-DATA: the daily run replaces only the JSON inside this script tag. -->
-<script id="scout-data" type="application/json">
-{
- "date": "2026-11-19",
- "timestamp": "2026-11-19 14:59",
- "note": "Arkham stopped partway (HTTP 403) – some Arkham results may be missing.",
- "sites_checked": [
-  "Bazoš",
-  "Sbazar",
-  "KomiksBazar (incl. Aukro)",
-  "Trh knih",
-  "Knihobot",
-  "Reknihy",
-  "Restorio",
-  "Antikavion",
-  "Antikvariaty.cz",
-  "Arkham (partial)"
- ],
- "sites_failed": [
-  "Arkham (partly – HTTP 403)",
-  "Aukro directly",
-  "ComicsDB Bazar"
- ],
- "items": [
-  {
-   "cat": "Mighty Boys",
-   "title": "Agent strachu, Mighty Boys, Přístav Země",
-   "price": 1200,
-   "price_text": "1 200 Kč",
-   "site": "Bazoš",
-   "place": "Ostrava · 17.11. 2026 · CHECK: maybe Agent strachu, not Přístav Země",
-   "url": "https://knihy.bazos.cz/inzerat/226585995/agent-strachu-mighty-boys-pristav-zeme.php"
-  },
-  {
-   "cat": "Banda",
-   "title": "Banda 1: Karty jsou rozdaný",
-   "price": 1000,
-   "price_text": "1 000 Kč",
-   "site": "Bazoš",
-   "place": "Liberec · 9.11. 2026",
-   "url": "https://knihy.bazos.cz/inzerat/225917391/prodam-komiks-banda-theboys-1-karty-jsou-rozdany-cz.php"
-  },
-  {
-   "cat": "Banda",
-   "title": "Banda 1: Karty jsou rozdaný",
-   "price": 1709,
-   "price_text": "from 1709 Kč",
-   "site": "Knihobot",
-   "place": "3 copies in stock",
-   "url": "https://knihobot.cz/g/111526"
-  },
-  {
-   "cat": "Banda",
-   "title": "Banda 2: Nakládačka",
-   "price": 889,
-   "price_text": "from 889 Kč",
-   "site": "Knihobot",
-   "place": "2 copies in stock",
-   "url": "https://knihobot.cz/g/122732"
-  },
-  {
-   "cat": "Criminal",
-   "title": "Criminal (2022 volume)",
-   "price": 849,
-   "price_text": "849 Kč",
-   "site": "Antikavion",
-   "place": "2022",
-   "url": "https://www.antikavion.cz/kniha/criminal-ed-brubaker-2022?produkt=1006124"
-  },
-  {
-   "cat": "Criminal",
-   "title": "Criminal 1: Každý je zločinec",
-   "price": 989,
-   "price_text": "from 989 Kč",
-   "site": "Trh knih",
-   "place": "2021 · lowest offer",
-   "url": "https://www.trhknih.cz/kniha/cfsi5dlwqhws"
-  },
-  {
-   "cat": "Criminal",
-   "title": "Criminal 1: Každý je zločinec (deluxe edice)",
-   "price": 599,
-   "price_text": "599 Kč",
-   "site": "Aukro (via KomiksBazar)",
-   "place": "Aukro – price may be current bid",
-   "url": "https://www.aukro.cz/criminal-1-kazdy-je-zlocinec-deluxe-edice-brubaker-phillips-20175-7108082168"
-  },
-  {
-   "cat": "Criminal",
-   "title": "Criminal 3: Noční rozhodnutí",
-   "price": 1238,
-   "price_text": "from 1238 Kč",
-   "site": "Trh knih",
-   "place": "2022 · lowest offer",
-   "url": "https://www.trhknih.cz/kniha/1499zv5wc6h4m"
-  },
-  {
-   "cat": "Criminal",
-   "title": "Criminal – deluxe edice (1)",
-   "price": 1100,
-   "price_text": "from 1100 Kč",
-   "site": "Trh knih",
-   "place": "2012 · lowest offer",
-   "url": "https://www.trhknih.cz/kniha/34arlcmy"
-  },
-  {
-   "cat": "Criminal",
-   "title": "Criminal – deluxe edice 2",
-   "price": 849,
-   "price_text": "849 Kč",
-   "site": "Antikavion",
-   "place": "2015",
-   "url": "https://www.antikavion.cz/kniha/criminal-ed-brubaker-2015?produkt=991615"
-  },
-  {
-   "cat": "Criminal",
-   "title": "Criminal: Poslední z nevinných",
-   "price": 750,
-   "price_text": "from 750 Kč",
-   "site": "Trh knih",
-   "place": "2015 · lowest offer",
-   "url": "https://www.trhknih.cz/kniha/1hh2hdh8sc"
-  },
-  {
-   "cat": "Kolosální Conan",
-   "title": "Kolosální Conan",
-   "price": 37000,
-   "price_text": "37 000 Kč",
-   "site": "Bazoš",
-   "place": "Praha 2 · 5.11. 2026",
-   "url": "https://knihy.bazos.cz/inzerat/226053878/kolosalni-conan.php"
-  },
-  {
-   "cat": "Kolosální Conan",
-   "title": "Kolosální Conan",
-   "price": 45000,
-   "price_text": "45 000 Kč",
-   "site": "Bazoš",
-   "place": "Liberec · 28.10. 2026",
-   "url": "https://knihy.bazos.cz/inzerat/225677484/kolosalni-conan.php"
-  },
-  {
-   "cat": "Kolosální Conan",
-   "title": "Kolosální Conan",
-   "price": 50000,
-   "price_text": "50 000 Kč",
-   "site": "Bazoš",
-   "place": "Ústí nad Orlicí · 28.10. 2026",
-   "url": "https://knihy.bazos.cz/inzerat/225682116/kolosalni-conan.php"
-  },
-  {
-   "cat": "Kolosální Conan",
-   "title": "Kolosální Conan 1",
-   "price": 3500,
-   "price_text": "3 500 Kč",
-   "site": "Arkham",
-   "place": "Vyprodáno (sold out)",
-   "url": "https://www.arkham.cz/kolosalni-conan-1/"
-  },
-  {
-   "cat": "Kolosální Conan",
-   "title": "Komiksy, kolosalní knihy, Comics Centrum, limitované komiksy (bundle)",
-   "price": null,
-   "price_text": "V textu",
-   "site": "Bazoš",
-   "place": "Brno · 16.11. 2026",
-   "url": "https://knihy.bazos.cz/inzerat/226537967/komiksy.php"
-  },
-  {
-   "cat": "Kolosální Conan",
-   "title": "Lovci monster, Kolosální Conan, Temný elf atd (bundle)",
-   "price": null,
-   "price_text": "Dohodou",
-   "site": "Sbazar",
-   "place": "Chrudim",
-   "url": "https://www.sbazar.cz/inzerat/233156211-lovci-monster-kolosalni-conantemny-elf-atd"
-  },
-  {
-   "cat": "Mighty Boys",
-   "title": "Přístav Země / Zatmění (edition not stated)",
-   "price": 19999,
-   "price_text": "19 999 Kč",
-   "site": "Bazoš",
-   "place": "Praha 4 · 8.10. 2026",
-   "url": "https://knihy.bazos.cz/inzerat/224797382/pristav-zeme-zatmeni-zack-kaplan-mighty-boys.php"
-  },
-  {
-   "cat": "Mighty Boys",
-   "title": "Přístav Země / Zatmění (edition not stated)",
-   "price": 19999,
-   "price_text": "19 999 Kč",
-   "site": "Sbazar",
-   "place": "Praha, Libuš",
-   "url": "https://www.sbazar.cz/inzerat/225630133-pristav-zeme-zatmeni-mighty-boys"
-  },
-  {
-   "cat": "Mighty Boys",
-   "title": "Přístav Země / Zatmění (nové, edition not stated)",
-   "price": 16500,
-   "price_text": "16 500 Kč",
-   "site": "Bazoš",
-   "place": "Cheb · 31.10. 2026",
-   "url": "https://knihy.bazos.cz/inzerat/225795741/cz-komiks-kniha-zack-kaplan-pristav-zeme-zatmeni-nove.php"
-  },
-  {
-   "cat": "Mighty Boys",
-   "title": "Přístav Země / Zatmění (sběratelská verze)",
-   "price": 11000,
-   "price_text": "11 000 Kč",
-   "site": "Bazoš",
-   "place": "Ostrava · 19.10. 2026",
-   "url": "https://knihy.bazos.cz/inzerat/225271551/pristav-zeme-zatmeni-sberatelska-verze-zack-kaplan.php"
-  },
-  {
-   "cat": "Mighty Boys",
-   "title": "Přístav Země / Zatmění SE",
-   "price": 19999,
-   "price_text": "19 999 Kč",
-   "site": "Bazoš",
-   "place": "Praha 4 · 8.10. 2026",
-   "url": "https://knihy.bazos.cz/inzerat/224797376/pristav-zeme-zatmeni-se-zack-kaplan-mighty-boys.php"
-  },
-  {
-   "cat": "Mighty Boys",
-   "title": "Přístav Země / Zatmění SE (nový)",
-   "price": 14000,
-   "price_text": "14 000 Kč",
-   "site": "Bazoš",
-   "place": "Praha 7 · 1.11. 2026",
-   "url": "https://knihy.bazos.cz/inzerat/225833092/pristav-zeme-zatmeni-se-zack-kaplan-novy.php"
-  },
-  {
-   "cat": "Mighty Boys",
-   "title": "Přístav Země / Zatmění – limitka",
-   "price": 17990,
-   "price_text": "17 990 Kč",
-   "site": "Aukro (via KomiksBazar)",
-   "place": "Aukro – price may be current bid",
-   "url": "https://www.aukro.cz/komiks-pristav-zeme-zatmeni-zack-kaplan-limitka-7120814065"
-  },
-  {
-   "cat": "Mighty Boys",
-   "title": "Přístav Země / Zatmění – sběratelská edice",
-   "price": 8000,
-   "price_text": "8 000 Kč",
-   "site": "Aukro (via KomiksBazar)",
-   "place": "Aukro – price may be current bid",
-   "url": "https://www.aukro.cz/pristav-zeme-zatmeni-zack-kaplan-sberatelska-edice-7140733472"
-  },
-  {
-   "cat": "Mighty Boys",
-   "title": "Přístav Země / Zatmění, sběratelská verze",
-   "price": 12222,
-   "price_text": "12 222 Kč",
-   "site": "Bazoš",
-   "place": "Praha 4 · 5.11. 2026",
-   "url": "https://knihy.bazos.cz/inzerat/226053189/agent-strachu-sberatelska-verze-mighty-boys.php"
-  },
-  {
-   "cat": "Mighty Boys",
-   "title": "Přístav Země / Zatmění, sběratelská verze",
-   "price": 12222,
-   "price_text": "12 222 Kč",
-   "site": "Sbazar",
-   "place": "Praha, Libuš",
-   "url": "https://www.sbazar.cz/inzerat/235582221-pristav-zemezatmenisberatelska-verzemighty-boys"
-  },
-  {
-   "cat": "Mighty Boys",
-   "title": "Trojka – sběratelská edice (zabalená)",
-   "price": 3333,
-   "price_text": "3 333 Kč",
-   "site": "Bazoš",
-   "place": "Litoměřice · 12.11. 2026",
-   "url": "https://knihy.bazos.cz/inzerat/226339584/trojka-sberatelska-edice-zabalena-mighty-boys-k-gillen.php"
-  }
- ]
-}
-</script>
+<script id="scout-data" type="application/json">{"date": "2026-11-28", "timestamp": "2026-11-28 16:58", "note": "", "sites_checked": ["Bazoš", "Sbazar", "KomiksBazar (incl. Aukro)", "Trh knih", "Knihobot", "Reknihy", "Restorio", "Antikavion", "Antikvariaty.cz", "Arkham"], "sites_failed": ["Aukro directly", "ComicsDB Bazar"], "items": [{"cat": "Mighty Boys", "title": "Agent strachu, Mighty Boys, Přístav Země", "price": 1200, "price_text": "1 200 Kč", "site": "Bazoš", "place": "Ostrava · 17.11. 2026 · CHECK – edition unclear, very cheap", "url": "https://knihy.bazos.cz/inzerat/226585995/agent-strachu-mighty-boys-pristav-zeme.php"}, {"cat": "Banda", "title": "Banda 1: Karty jsou rozdaný", "price": 1000, "price_text": "1 000 Kč", "site": "Bazoš", "place": "Liberec · 9.11. 2026", "url": "https://knihy.bazos.cz/inzerat/225917391/prodam-komiks-banda-theboys-1-karty-jsou-rozdany-cz.php"}, {"cat": "Banda", "title": "Banda 1: Karty jsou rozdaný", "price": 1509, "price_text": "from 1509 Kč", "site": "Knihobot", "place": "3 copies in stock", "url": "https://knihobot.cz/g/111526"}, {"cat": "Banda", "title": "Banda 2: Nakládačka", "price": 889, "price_text": "from 889 Kč", "site": "Knihobot", "place": "2 copies in stock", "url": "https://knihobot.cz/g/122732"}, {"cat": "Banda", "title": "Banda 2: Nakládačka (A)", "price": 300, "price_text": "300 Kč", "site": "Arkham", "place": "Skladem · CHECK – very cheap, grade (A)", "url": "https://www.arkham.cz/banda--nakladacka--a-2/"}, {"cat": "Criminal", "title": "Criminal – deluxe edice", "price": 850, "price_text": "from 850 Kč", "site": "Trh knih", "place": "2012 · lowest offer", "url": "https://www.trhknih.cz/kniha/34arlcmy"}, {"cat": "Criminal", "title": "Criminal – deluxe edice 2", "price": 849, "price_text": "849 Kč", "site": "Antikavion", "place": "2015", "url": "https://www.antikavion.cz/kniha/criminal-ed-brubaker-2015?produkt=991615"}, {"cat": "Criminal", "title": "Criminal (2022)", "price": 849, "price_text": "849 Kč", "site": "Antikavion", "place": "2022", "url": "https://www.antikavion.cz/kniha/criminal-ed-brubaker-2022?produkt=1006124"}, {"cat": "Criminal", "title": "Criminal: Poslední z nevinných", "price": 750, "price_text": "from 750 Kč", "site": "Trh knih", "place": "2015 · lowest offer", "url": "https://www.trhknih.cz/kniha/1hh2hdh8sc"}, {"cat": "Criminal", "title": "Criminal 1: Každý je zločinec", "price": 989, "price_text": "from 989 Kč", "site": "Trh knih", "place": "2021 · lowest offer", "url": "https://www.trhknih.cz/kniha/cfsi5dlwqhws"}, {"cat": "Criminal", "title": "Criminal 1: Každý je zločinec (deluxe edice)", "price": 599, "price_text": "599 CZK", "site": "Aukro (via KomiksBazar)", "place": "auction – price may be current bid", "url": "https://www.aukro.cz/criminal-1-kazdy-je-zlocinec-deluxe-edice-brubaker-phillips-20175-7108082168"}, {"cat": "Criminal", "title": "Criminal 2: Poslední z nevinných (bílá ob.)", "price": 891, "price_text": "891 Kč", "site": "Arkham", "place": "Skladem", "url": "https://www.arkham.cz/criminal-2--posledni-z-nevinnych--bila-ob/"}, {"cat": "Criminal", "title": "Criminal 3: Noční rozhodnutí", "price": 990, "price_text": "990 Kč", "site": "Arkham", "place": "Skladem", "url": "https://www.arkham.cz/criminal-3--nocni-rozhodnuti/"}, {"cat": "Criminal", "title": "Criminal 3: Noční rozhodnutí", "price": 1238, "price_text": "from 1238 Kč", "site": "Trh knih", "place": "2022 · lowest offer", "url": "https://www.trhknih.cz/kniha/1499zv5wc6h4m"}, {"cat": "Punisher", "title": "Ennis, Garth – The Punisher 2", "price": 200, "price_text": "200 CZK", "site": "KomiksBazar", "place": "antiquarian shop podzemni-antikvariat.cz", "url": "https://www.podzemni-antikvariat.cz/detail/ennis-garth-the-punisher-2"}, {"cat": "Punisher", "title": "Ennis, Garth – The Punisher 3", "price": 150, "price_text": "150 CZK", "site": "KomiksBazar", "place": "antiquarian shop podzemni-antikvariat.cz", "url": "https://www.podzemni-antikvariat.cz/detail/ennis-garth-the-punisher-3"}, {"cat": "Kolosální Conan", "title": "Kolosální Conan", "price": 37000, "price_text": "37 000 Kč", "site": "Bazoš", "place": "Praha 2 · 5.11. 2026", "url": "https://knihy.bazos.cz/inzerat/226053878/kolosalni-conan.php"}, {"cat": "Kolosální Conan", "title": "Kolosální Conan", "price": 39999, "price_text": "from 39999 Kč", "site": "Trh knih", "place": "2015 · lowest offer", "url": "https://www.trhknih.cz/kniha/2hd1wks9fc"}, {"cat": "Kolosální Conan", "title": "Kolosální Conan", "price": 45000, "price_text": "45 000 Kč", "site": "Bazoš", "place": "Liberec · 28.10. 2026", "url": "https://knihy.bazos.cz/inzerat/225677484/kolosalni-conan.php"}, {"cat": "Kolosální Conan", "title": "Kolosální Conan", "price": 50000, "price_text": "50 000 Kč", "site": "Bazoš", "place": "Ústí nad Orlicí · 28.10. 2026", "url": "https://knihy.bazos.cz/inzerat/225682116/kolosalni-conan.php"}, {"cat": "Kolosální Conan", "title": "Kolosální Conan 1. díl", "price": null, "price_text": "Nabídněte", "site": "Bazoš", "place": "Uherské Hradiště · 24.11. 2026", "url": "https://knihy.bazos.cz/inzerat/226891755/kolosalni-conan-1-dil.php"}, {"cat": "Punisher", "title": "Komiks CREW Punisher Warzone", "price": null, "price_text": "Dohodou", "site": "Sbazar", "place": "Praha, Modřany", "url": "https://www.sbazar.cz/inzerat/235249578-komiks-crew-punisher-warzone"}, {"cat": "Punisher", "title": "Komiks The Punisher 3", "price": 500, "price_text": "500 CZK", "site": "Aukro (via KomiksBazar)", "place": "auction – price may be current bid", "url": "https://www.aukro.cz/komiks-the-punisher-3-7141983205"}, {"cat": "Kolosální Conan", "title": "Komiksy, kolosální knihy, Comics Centrum (bundle)", "price": null, "price_text": "V textu", "site": "Bazoš", "place": "Brno venkov · 16.11. 2026 · mixed bundle", "url": "https://knihy.bazos.cz/inzerat/226537967/komiksy.php"}, {"cat": "Kolosální Conan", "title": "Lovci monster, Kolosální Conan, Temný elf atd. (bundle)", "price": null, "price_text": "Dohodou", "site": "Sbazar", "place": "Chrudim · mixed bundle", "url": "https://www.sbazar.cz/inzerat/233156211-lovci-monster-kolosalni-conantemny-elf-atd"}, {"cat": "Punisher", "title": "Nejmocnější hrdinové Marvelu – 20. - Punisher", "price": 150, "price_text": "from 150 Kč", "site": "Trh knih", "place": "2017 · lowest offer", "url": "https://www.trhknih.cz/kniha/ep9ts150q5g4"}, {"cat": "Punisher", "title": "Nejmocnější hrdiové Marvelu 20. Punisher – Mike Vosburg", "price": 359, "price_text": "from 359 Kč", "site": "Knihobot", "place": "4 copies in stock", "url": "https://knihobot.cz/g/511125"}, {"cat": "Mighty Boys", "title": "Přístav Země / Zatmění", "price": 19999, "price_text": "19 999 Kč", "site": "Bazoš", "place": "Praha 4 · 8.10. 2026", "url": "https://knihy.bazos.cz/inzerat/224797382/pristav-zeme-zatmeni-zack-kaplan-mighty-boys.php"}, {"cat": "Mighty Boys", "title": "Přístav Země / Zatmění – limitka", "price": 17990, "price_text": "17 990 CZK", "site": "Aukro (via KomiksBazar)", "place": "auction – price may be current bid", "url": "https://www.aukro.cz/komiks-pristav-zeme-zatmeni-zack-kaplan-limitka-7120814065"}, {"cat": "Mighty Boys", "title": "Přístav Země / Zatmění – sběratelská edice", "price": 8000, "price_text": "8 000 CZK", "site": "Aukro (via KomiksBazar)", "place": "auction – price may be current bid", "url": "https://www.aukro.cz/pristav-zeme-zatmeni-zack-kaplan-sberatelska-edice-7140733472"}, {"cat": "Mighty Boys", "title": "Přístav Země / Zatmění – sběratelská verze", "price": 11000, "price_text": "11 000 Kč", "site": "Bazoš", "place": "Ostrava · 19.10. 2026", "url": "https://knihy.bazos.cz/inzerat/225271551/pristav-zeme-zatmeni-sberatelska-verze-zack-kaplan.php"}, {"cat": "Mighty Boys", "title": "Přístav Země / Zatmění – sběratelská verze", "price": 12222, "price_text": "12 222 Kč", "site": "Bazoš", "place": "Praha 4 · 5.11. 2026", "url": "https://knihy.bazos.cz/inzerat/226053189/agent-strachu-sberatelska-verze-mighty-boys.php"}, {"cat": "Mighty Boys", "title": "Přístav Země / Zatmění – sběratelská verze", "price": 12222, "price_text": "12 222 Kč", "site": "Sbazar", "place": "Praha, Libuš", "url": "https://www.sbazar.cz/inzerat/235582221-pristav-zemezatmenisberatelska-verzemighty-boys"}, {"cat": "Mighty Boys", "title": "Přístav Země / Zatmění – SE", "price": 19999, "price_text": "19 999 Kč", "site": "Bazoš", "place": "Praha 4 · 8.10. 2026", "url": "https://knihy.bazos.cz/inzerat/224797376/pristav-zeme-zatmeni-se-zack-kaplan-mighty-boys.php"}, {"cat": "Mighty Boys", "title": "Přístav Země / Zatmění – SE (nový)", "price": 14000, "price_text": "14 000 Kč", "site": "Bazoš", "place": "Praha 7 · 1.11. 2026", "url": "https://knihy.bazos.cz/inzerat/225833092/pristav-zeme-zatmeni-se-zack-kaplan-novy.php"}, {"cat": "Mighty Boys", "title": "Přístav Země / Zatmění (nové)", "price": 16500, "price_text": "16 500 Kč", "site": "Bazoš", "place": "Cheb · 31.10. 2026", "url": "https://knihy.bazos.cz/inzerat/225795741/cz-komiks-kniha-zack-kaplan-pristav-zeme-zatmeni-nove.php"}, {"cat": "Punisher", "title": "Punisher", "price": 4000, "price_text": "4 000 Kč", "site": "Bazoš", "place": "Vyškov · 25.11. 2026", "url": "https://knihy.bazos.cz/inzerat/226951819/punisher.php"}, {"cat": "Punisher", "title": "Punisher : Četa – Garth Ennis", "price": 339, "price_text": "339 Kč", "site": "Antikavion", "place": "2022", "url": "https://www.antikavion.cz/kniha/punisher-garth-ennis-2022?produkt=1009276"}, {"cat": "Punisher", "title": "Punisher : Dlouhá chladná tma – Garth Ennis", "price": 279, "price_text": "279 Kč", "site": "Antikavion", "place": "2017", "url": "https://www.antikavion.cz/kniha/punisher-garth-ennis-2017?produkt=1412301"}, {"cat": "Punisher", "title": "Punisher : Dole je nahoře, černá je bílá – Garth Ennis", "price": 259, "price_text": "259 Kč", "site": "Antikavion", "place": "2011", "url": "https://www.antikavion.cz/kniha/punisher-garth-ennis-2?produkt=1412292"}, {"cat": "Punisher", "title": "Punisher : Svět Sovětů – Garth Ennis", "price": 359, "price_text": "359 Kč", "site": "Antikavion", "place": "2021", "url": "https://www.antikavion.cz/kniha/punisher-garth-ennis-2021?produkt=1577392"}, {"cat": "Punisher", "title": "Punisher : Vánoce na odstřel – Jason Aaron", "price": 339, "price_text": "339 Kč", "site": "Antikavion", "place": "2019", "url": "https://www.antikavion.cz/kniha/punisher-jimmy-palmiotti-2019?produkt=991570"}, {"cat": "Punisher", "title": "Punisher – Vítej zpátky, Franku 1", "price": 100, "price_text": "from 100 Kč", "site": "Trh knih", "place": "2013 · lowest offer", "url": "https://www.trhknih.cz/kniha/11iigrtem5"}, {"cat": "Punisher", "title": "Punisher – Vítej zpátky, Franku 2", "price": 300, "price_text": "from 300 Kč", "site": "Trh knih", "place": "2014 · lowest offer", "url": "https://www.trhknih.cz/kniha/1feac83kgl"}, {"cat": "Punisher", "title": "Punisher: Četa (A)", "price": 450, "price_text": "450 Kč", "site": "Arkham", "place": "Skladem", "url": "https://www.arkham.cz/punisher--ceta/"}, {"cat": "Punisher", "title": "Punisher: Vánoce na odstřel - Palmiotti Jimmy", "price": 291, "price_text": "291 Kč", "site": "Restorio", "place": "2019 · in stock", "url": "https://www.restorio.cz/9788075953018"}, {"cat": "Punisher", "title": "Punisher 1 (A)", "price": 950, "price_text": "950 Kč", "site": "Arkham", "place": "Skladem", "url": "https://www.arkham.cz/punisher-1-2/"}, {"cat": "Punisher", "title": "Punisher 2", "price": 299, "price_text": "299 Kč", "site": "Arkham", "place": "Skladem", "url": "https://www.arkham.cz/punisher-2-2/"}, {"cat": "Punisher", "title": "Punisher 2 (A)", "price": 200, "price_text": "200 Kč", "site": "Arkham", "place": "Skladem", "url": "https://www.arkham.cz/punisher-2-3/"}, {"cat": "Punisher", "title": "punisher 2-3", "price": 900, "price_text": "900 Kč", "site": "Sbazar", "place": "Rousínov", "url": "https://www.sbazar.cz/inzerat/187242404-punisher-2-3"}, {"cat": "Punisher", "title": "Punisher 3 (A)", "price": 200, "price_text": "200 Kč", "site": "Arkham", "place": "Skladem", "url": "https://www.arkham.cz/punisher-3--a-2/"}, {"cat": "Punisher", "title": "Punisher 3/1995", "price": 139, "price_text": "139 CZK", "site": "Aukro (via KomiksBazar)", "place": "auction – price may be current bid", "url": "https://www.aukro.cz/punisher-3-1995-7015251508"}, {"cat": "Punisher", "title": "Punisher 4 – Garth Ennis", "price": 1199, "price_text": "from 1199 Kč", "site": "Knihobot", "place": "1 copy in stock", "url": "https://knihobot.cz/g/149229"}, {"cat": "Punisher", "title": "Punisher 4 (A)", "price": 800, "price_text": "800 Kč", "site": "Arkham", "place": "Skladem", "url": "https://www.arkham.cz/punisher-4--a/"}, {"cat": "Punisher", "title": "Punisher 4/1995", "price": 139, "price_text": "139 CZK", "site": "Aukro (via KomiksBazar)", "place": "auction – price may be current bid", "url": "https://www.aukro.cz/punisher-4-1995-7015251619"}, {"cat": "Punisher", "title": "Punisher Max : Bez domova – Jason Aaron", "price": 359, "price_text": "359 Kč", "site": "Antikavion", "place": "2020", "url": "https://www.antikavion.cz/kniha/punisher-max-jason-aaron-2?produkt=1573184"}, {"cat": "Punisher", "title": "Punisher Max : Bullseye – Jason Aaron", "price": 339, "price_text": "339 Kč", "site": "Antikavion", "place": "2019", "url": "https://www.antikavion.cz/kniha/punisher-max-jason-aaron-2019?produkt=991606"}, {"cat": "Punisher", "title": "Punisher Max : Frank – Jason Aaron", "price": 299, "price_text": "299 Kč", "site": "Antikavion", "place": "2020", "url": "https://www.antikavion.cz/kniha/punisher-max-jason-aaron-2020?produkt=1003406"}, {"cat": "Punisher", "title": "Punisher Max. Kingpin – Jason Aaron", "price": 259, "price_text": "from 259 Kč", "site": "Knihobot", "place": "1 copy in stock", "url": "https://knihobot.cz/g/52575"}, {"cat": "Punisher", "title": "Punisher Max. Na začátku – Lewis Larosa", "price": 1749, "price_text": "from 1749 Kč", "site": "Knihobot", "place": "1 copy in stock", "url": "https://knihobot.cz/g/155589"}, {"cat": "Punisher", "title": "Punisher MAX 01: Na začátku (A)", "price": 1400, "price_text": "1 400 Kč", "site": "Arkham", "place": "Skladem", "url": "https://www.arkham.cz/punisher--na-zacatku--a/"}, {"cat": "Punisher", "title": "Punisher MAX 03: Matička Rus (A)", "price": 450, "price_text": "450 Kč", "site": "Arkham", "place": "Skladem", "url": "https://www.arkham.cz/punisher--maticka-rus--a-2/"}, {"cat": "Punisher", "title": "Punisher MAX 04: Dole je nahoře, černá je bílá (A)", "price": 280, "price_text": "280 Kč", "site": "Arkham", "place": "Skladem", "url": "https://www.arkham.cz/punisher--dole-je-nahore--cerna-je-bila--a-2/"}, {"cat": "Punisher", "title": "Punisher MAX 04: Dole je nahoře, černá je bílá (A)", "price": 400, "price_text": "400 Kč", "site": "Arkham", "place": "Skladem", "url": "https://www.arkham.cz/punisher--dole-je-nahore--cerna-je-bila--a/"}, {"cat": "Punisher", "title": "Punisher MAX 2 – 2. - Bullseye", "price": 299, "price_text": "from 299 Kč", "site": "Trh knih", "place": "2019 · lowest offer", "url": "https://www.trhknih.cz/kniha/101zbxehcb"}, {"cat": "Punisher", "title": "Punisher MAX 2 – 3. - Frank", "price": 299, "price_text": "from 299 Kč", "site": "Trh knih", "place": "2020 · lowest offer", "url": "https://www.trhknih.cz/kniha/1kfbld7pg1"}, {"cat": "Punisher", "title": "Punisher MAX 2 – 4. - Bez domova", "price": 299, "price_text": "from 299 Kč", "site": "Trh knih", "place": "2020 · lowest offer", "url": "https://www.trhknih.cz/kniha/8skgxkpzt"}, {"cat": "Punisher", "title": "Punisher MAX 2: Bullseye (A)", "price": 250, "price_text": "250 Kč", "site": "Arkham", "place": "Skladem", "url": "https://www.arkham.cz/punisher-max-2--bullseye/"}, {"cat": "Punisher", "title": "Punisher MAX 3: Frank", "price": 314, "price_text": "314 Kč", "site": "Arkham", "place": "Skladem", "url": "https://www.arkham.cz/punisher-max--frank/"}, {"cat": "Punisher", "title": "Punisher MAX 3: Frank (A)", "price": 300, "price_text": "300 Kč", "site": "Arkham", "place": "Skladem", "url": "https://www.arkham.cz/punisher-max-3--frank/"}, {"cat": "Punisher", "title": "Punisher Max 4 : Bez domova – Jason Aaron", "price": 339, "price_text": "339 Kč", "site": "Antikavion", "place": "2020", "url": "https://www.antikavion.cz/kniha/punisher-max-4-2020?produkt=1003804"}, {"cat": "Punisher", "title": "Punisher MAX 4: Bez domova (A)", "price": 350, "price_text": "350 Kč", "site": "Arkham", "place": "Skladem", "url": "https://www.arkham.cz/punisher-max-4--bez-domova/"}, {"cat": "Punisher", "title": "Spiderman,Superman,GreenLantern,Liga,Punisher,TOP", "price": null, "price_text": "Cena dohodou", "site": "KomiksBazar", "place": "mixed bundle", "url": "https://www.komiksbazar.cz/zobrazit-inzerat.aspx?id=5919"}, {"cat": "Punisher", "title": "The Punisher : [war zone] – Garth Ennis", "price": 159, "price_text": "159 Kč", "site": "Antikavion", "place": "2004", "url": "https://www.antikavion.cz/kniha/the-punisher-chuck-dixon-2004?produkt=1250956"}, {"cat": "Punisher", "title": "The Punisher – 2.", "price": 140, "price_text": "from 140 Kč", "site": "Trh knih", "place": "2004 · lowest offer", "url": "https://www.trhknih.cz/kniha/2cg7sz7a"}, {"cat": "Punisher", "title": "The Punisher – 3.", "price": 250, "price_text": "from 250 Kč", "site": "Trh knih", "place": "2005 · lowest offer", "url": "https://www.trhknih.cz/kniha/6hzqe3pq"}, {"cat": "Punisher", "title": "The Punisher 1 – Steve Dillon", "price": 759, "price_text": "from 759 Kč", "site": "Knihobot", "place": "5 copies in stock", "url": "https://knihobot.cz/g/171167"}, {"cat": "Punisher", "title": "The Punisher 2. - Ennis Garth", "price": 138, "price_text": "138 Kč", "site": "Restorio", "place": "2004 · in stock", "url": "https://www.restorio.cz/9788073412869"}, {"cat": "Punisher", "title": "The Punisher 2 – Steve Dillon", "price": 249, "price_text": "from 249 Kč", "site": "Knihobot", "place": "2 copies in stock", "url": "https://knihobot.cz/g/185807"}, {"cat": "Punisher", "title": "The Punisher 3. díl – Garth Ennis", "price": 289, "price_text": "from 289 Kč", "site": "Knihobot", "place": "2 copies in stock", "url": "https://knihobot.cz/g/185129"}, {"cat": "Mighty Boys", "title": "Trojka – sběratelská edice (zabalená)", "price": 3333, "price_text": "3 333 Kč", "site": "Bazoš", "place": "Litoměřice · 12.11. 2026", "url": "https://knihy.bazos.cz/inzerat/226339584/trojka-sberatelska-edice-zabalena-mighty-boys-k-gillen.php"}, {"cat": "Punisher", "title": "UKK 017/043 - Punisher: Vítej zpátky, Franku 2 (A)", "price": 250, "price_text": "250 Kč", "site": "Arkham", "place": "Skladem", "url": "https://www.arkham.cz/punisher--vitej-zpatky--franku-2--a/"}, {"cat": "Punisher", "title": "UKK 15: Punisher - Vítej zpátky, Franku 1", "price": 110, "price_text": "110 Kč", "site": "Sbazar", "place": "Praha, Horní Měcholupy", "url": "https://www.sbazar.cz/inzerat/219689630-ukk-15-punisher-vitej-zpatky-franku-1"}, {"cat": "Punisher", "title": "UKK 17: Punisher - Vítej zpátky, Franku část 2", "price": 290, "price_text": "290 Kč", "site": "Sbazar", "place": "Praha, Horní Měcholupy", "url": "https://www.sbazar.cz/inzerat/220622762-ukk-17-punisher-vitej-zpatky-franku-cast-2"}, {"cat": "Punisher", "title": "UKK 17: Punisher - Vítej zpátky, Franku část 2", "price": 350, "price_text": "350 Kč", "site": "Sbazar", "place": "Praha, Horní Měcholupy", "url": "https://www.sbazar.cz/inzerat/229361075-ukk-17-punisher-vitej-zpatky-franku-cast-2"}, {"cat": "Punisher", "title": "Ultimátní komiksový komplet 15. Punisher – Steve Dillon", "price": 289, "price_text": "from 289 Kč", "site": "Knihobot", "place": "3 copies in stock", "url": "https://knihobot.cz/g/73319"}]}</script>
 
+<script>
+/* Grouping: category → book (editions kept separate) → individual ads */
+window.SG=(function(){
+  function strip(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');}
+  function norm(u){try{var x=new URL(u);return (x.hostname.replace(/^www\./,'')+x.pathname.replace(/\/$/,'')+x.search).toLowerCase();}catch(e){return String(u||'').toLowerCase();}}
+  function el(tag,attrs,text){var e=document.createElement(tag); if(attrs) for(var k in attrs) e.setAttribute(k,attrs[k]); if(text!=null) e.textContent=text; return e;}
+  function fmt(n){return n==null?'—':Number(n).toLocaleString('cs-CZ')+' Kč';}
+  var BASE=['Mighty Boys','Tales from the Crypt','Kolosální Conan','Banda','Criminal','Punisher'];
+  function cats(list){var o=BASE.slice(); (list||[]).forEach(function(i){if(i&&i.cat&&o.indexOf(i.cat)<0)o.push(i.cat);}); return o;}
+  function G(key,label,bundle){return {key:key,label:label,bundle:!!bundle};}
+  var BUNDLE=/bundle|mixed lot|\batd\b|^komiksy\b|lovci monster|temny elf/;
+  function book(i){
+    var t=strip(i.title), p=strip(i.place), cat=i.cat||'Other', m, n;
+    if(BUNDLE.test(t)||/bundle/.test(p)) return G('zz-bundle','Bundles (mixed lots)',true);
+    if(cat==='Mighty Boys'){
+      var col=/sberatel|limit|collector/.test(t)||/\bSE\b/.test(String(i.title||''));
+      var ed=col?"collector's ed.":'regular ed.';
+      if(/trojka/.test(t)) return G('trojka|'+col,'Trojka – '+ed);
+      if(/pristav|zatmeni|agent strachu/.test(t)) return G('pz|'+col,'Přístav Země / Zatmění – '+ed);
+    }
+    if(cat==='Kolosální Conan') return G('kc1','Kolosální Conan 1');
+    if(cat==='Banda'){
+      m=/banda\D{0,3}(\d+)/.exec(t); n=m?m[1]:(/karty/.test(t)?'1':/nakladack/.test(t)?'2':null);
+      if(n) return G('b'+n,'Banda '+n);
+    }
+    if(cat==='Criminal'){
+      var dl=/deluxe/.test(t);
+      m=/(?:criminal|deluxe edice)\s*(\d)/.exec(t);
+      n=m?m[1]:/kazdy je zlocinec/.test(t)?'1':/posledni z nevinnych/.test(t)?'2':/nocni rozhodnuti/.test(t)?'3':(dl?'1':null);
+      if(n) return G('c'+n+'|'+dl,'Criminal '+n+' – '+(dl?'deluxe edition':'regular edition'));
+    }
+    if(cat==='Punisher'){ m=/punisher\D{0,3}(\d+)/.exec(t); if(m) return G('p'+m[1],'Punisher '+m[1]); }
+    var base=String(i.title||'').replace(/\(.*?\)/g,'').trim();
+    return G('t|'+strip(base),base||'Other');
+  }
+  var STOP={skladem:1,auction:1,lowest:1,copies:1,check:1};
+  function town(i){var w=strip(i.place).split(/[\s,·]+/)[0]||''; return (/^[a-z]{3,}$/.test(w)&&!STOP[w])?w:'';}
+  function stat(g){
+    var nums=g.items.map(function(i){return i.price;}).filter(function(p){return typeof p==='number';});
+    g.min=nums.length?Math.min.apply(null,nums):null; g.max=nums.length?Math.max.apply(null,nums):null;
+    var s={}; g.items.forEach(function(i){ if(i.site) s[String(i.site).replace(/\s*\(.*\)$/,'')]=1; }); g.sites=Object.keys(s);
+    g.items.forEach(function(i){i._x=false;});
+    for(var a=0;a<g.items.length;a++) for(var b=a+1;b<g.items.length;b++){
+      var x=g.items[a], y=g.items[b], tx=town(x);
+      if(typeof x.price==='number'&&x.price===y.price&&tx&&tx===town(y)&&norm(x.url)!==norm(y.url)){x._x=true;y._x=true;}
+    }
+    g.xpost=g.items.filter(function(i){return i._x;}).length;
+    g.hasNew=g.items.some(function(i){return i._new;});
+  }
+  function group(list){
+    var cl=cats(list), byCat={};
+    list.forEach(function(i){
+      var c=i.cat||'Other', b=book(i), mm=byCat[c]||(byCat[c]={});
+      var g=mm[b.key]||(mm[b.key]={id:c+'::'+b.key,label:b.label,bundle:b.bundle,items:[]});
+      g.items.push(i);
+    });
+    return cl.filter(function(c){return byCat[c];}).map(function(c){
+      var books=Object.keys(byCat[c]).map(function(k){var g=byCat[c][k]; stat(g); return g;});
+      return {cat:c,books:books,n:books.reduce(function(s,g){return s+g.items.length;},0)};
+    });
+  }
+  function range(min,max){ if(min==null) return '—'; return min===max?fmt(min):Number(min).toLocaleString('cs-CZ')+' – '+fmt(max); }
+  function store(key){
+    var s={}; try{ s=JSON.parse(localStorage.getItem(key)||'{}')||{}; }catch(e){}
+    function save(){ try{ localStorage.setItem(key,JSON.stringify(s)); }catch(e){} }
+    return {get:function(k,d){return (k in s)?s[k]:d;}, set:function(k,v){s[k]=v; save();}, many:function(o){for(var k in o) s[k]=o[k]; save();}};
+  }
+  function setAll(st,list,open){
+    var o={}; group(list).forEach(function(C){ o['c:'+C.cat]=true; C.books.forEach(function(b){ o['b:'+b.id]=open; }); }); st.many(o);
+  }
+  function render(o){
+    var tb=o.tbody; tb.textContent='';
+    var big=Number.MAX_SAFE_INTEGER, groups=group(o.list);
+    groups.forEach(function(C){
+      C.books.sort(function(a,b){
+        if(a.bundle!==b.bundle) return a.bundle?1:-1;
+        if(o.cmp){ var r=o.cmp(a,b); if(r!=null) return r; }
+        if(o.sort==='asc') return (a.min==null?big:a.min)-(b.min==null?big:b.min);
+        if(o.sort==='desc') return (b.max==null?-1:b.max)-(a.max==null?-1:a.max);
+        return a.label.localeCompare(b.label,'cs',{sensitivity:'base'});
+      });
+      var copen=o.force||o.st.get('c:'+C.cat,true);
+      var tr=el('tr',{class:'cat-row'}), td=el('td',{colspan:String(o.ncols)});
+      var cb=el('button',{class:'grp',type:'button','aria-expanded':String(!!copen)},(copen?'▾ ':'▸ ')+C.cat);
+      cb.addEventListener('click',function(){ o.st.set('c:'+C.cat,!copen); o.rerender(); });
+      td.appendChild(cb);
+      var mins=C.books.map(function(b){return b.min;}).filter(function(p){return p!=null;});
+      td.appendChild(el('span',{class:'muted'},'   '+C.n+(C.n===1?' offer':' offers')+(mins.length?' · from '+fmt(Math.min.apply(null,mins)):'')));
+      tr.appendChild(td); tb.appendChild(tr);
+      if(!copen) return;
+      C.books.forEach(function(g){
+        var bopen=o.force||o.st.get('b:'+g.id,false);
+        var r=el('tr',{class:'book-row'}), t=el('td');
+        var bb=el('button',{class:'grp',type:'button','aria-expanded':String(!!bopen)},(bopen?'▾ ':'▸ ')+g.label);
+        bb.addEventListener('click',function(){ o.st.set('b:'+g.id,!bopen); o.rerender(); });
+        t.appendChild(bb);
+        if(g.hasNew){ t.appendChild(document.createTextNode(' ')); t.appendChild(el('span',{class:'badge new'},'NEW')); }
+        r.appendChild(t);
+        var s=o.summary(g);
+        r.appendChild(el('td',{class:'muted'},s.count));
+        var mid=el('td',{colspan:String(o.ncols-3),class:'muted'},g.sites.join(', '));
+        if(g.xpost){ mid.appendChild(document.createTextNode(' · ')); mid.appendChild(el('span',{class:'warn'},'⚠ '+g.xpost+' ads look like the same seller')); }
+        r.appendChild(mid);
+        r.appendChild(el('td',{class:'price'},s.price));
+        tb.appendChild(r);
+        if(!bopen) return;
+        var all=g.items.slice().sort(function(a,b){return (a.price==null?big:a.price)-(b.price==null?big:b.price);});
+        var more=o.st.get('m:'+g.id,false), LIMIT=8;
+        (more?all:all.slice(0,LIMIT)).forEach(function(i){
+          o.adRows(i).forEach(function(x){ x.classList.add('ad-row'); tb.appendChild(x); });
+        });
+        if(all.length>LIMIT){
+          var mr=el('tr',{class:'ad-row'}), mt=el('td',{colspan:String(o.ncols)});
+          var mb=el('button',{class:'toggle',type:'button'}, more?'Show only the 8 cheapest':'Show all '+all.length+' offers (+'+(all.length-LIMIT)+' more)');
+          mb.addEventListener('click',function(){ o.st.set('m:'+g.id,!more); o.rerender(); });
+          mt.appendChild(mb); mr.appendChild(mt); tb.appendChild(mr);
+        }
+      });
+    });
+  }
+  return {norm:norm,cats:cats,render:render,store:store,setAll:setAll,range:range};
+})();
+</script>
 <script>
 (function(){
   var D;
   try { D = JSON.parse(document.getElementById('scout-data').textContent); }
   catch(e){ D = {date:'', items:[], sites_checked:[], sites_failed:[], note:'Could not read the data block.'}; }
-  var CATS = ['Mighty Boys','Tales from the Crypt','Kolosální Conan','Banda','Criminal','Punisher'];
+  var CATS = SG.cats(D.items||[]);
   var SOLD = /vyprod|nedostupn|není skladem|neni skladem|sold out|out of stock/i;
   var items = (D.items||[]).filter(function(i){ return !SOLD.test([i.title,i.price_text,i.place].join(' ')); });
   var state = {cat:'All', q:'', sort:'name'};
@@ -428,6 +289,7 @@
   document.getElementById('q').addEventListener('input',function(e){state.q=e.target.value.toLowerCase();render();});
   document.getElementById('sort').addEventListener('change',function(e){state.sort=e.target.value;render();});
 
+  var st1 = SG.store('cs-open-latest');
   function render(){
     var tb = document.getElementById('rows'); tb.textContent='';
     var list = items.filter(function(i){
@@ -435,29 +297,44 @@
       if (!state.q) return true;
       return [i.title,i.site,i.place,i.cat].join(' ').toLowerCase().indexOf(state.q) !== -1;
     });
-    var big = Number.MAX_SAFE_INTEGER;
-    list.sort(function(a,b){
-      if (state.sort==='name') return String(a.title).localeCompare(String(b.title),'cs',{sensitivity:'base'});
-      if (state.sort==='asc') return (a.price==null?big:a.price)-(b.price==null?big:b.price);
-      if (state.sort==='desc') return (b.price==null?-1:b.price)-(a.price==null?-1:a.price);
-      return CATS.indexOf(a.cat)-CATS.indexOf(b.cat) || String(a.site).localeCompare(String(b.site)) || (a.price||0)-(b.price||0);
-    });
+    if (list.length){
+      SG.render({tbody:tb, list:list, ncols:5, sort:state.sort, force:!!state.q, st:st1, rerender:render,
+        summary:function(g){ return {count:g.items.length+(g.items.length===1?' offer':' offers'), price:SG.range(g.min,g.max)}; },
+        adRows:function(i){
+          var tr=el('tr'), t=el('td');
+          t.appendChild(el('a',{href:i.url,target:'_blank',rel:'noopener'},i.title));
+          if(i._new){ t.appendChild(document.createTextNode(' ')); t.appendChild(el('span',{class:'badge new'},'NEW')); }
+          if(i._x){ t.appendChild(document.createTextNode(' ')); t.appendChild(el('span',{class:'badge warn'},'same seller?')); }
+          tr.appendChild(t); tr.appendChild(el('td'));
+          tr.appendChild(el('td',null,i.site||''));
+          tr.appendChild(el('td',null,i.place||''));
+          tr.appendChild(el('td',{class:'price'},i.price_text || fmt(i.price)));
+          return [tr];
+        }});
+      return;
+    }
     if (!list.length){
       var tr=el('tr'); var td=el('td',{colspan:'5',class:'empty'},
         state.cat==='Tales from the Crypt' && !state.q ? 'No Tales from the Crypt comics found in this run.' : 'No listings match.');
       tr.appendChild(td); tb.appendChild(tr); return;
     }
-    list.forEach(function(i){
-      var tr = el('tr');
-      var t = el('td'); var a = el('a',{href:i.url,target:'_blank',rel:'noopener'},i.title); t.appendChild(a); tr.appendChild(t);
-      var c = el('td'); c.appendChild(el('span',{class:'chip'},i.cat)); tr.appendChild(c);
-      tr.appendChild(el('td',null,i.site||''));
-      tr.appendChild(el('td',null,i.place||''));
-      tr.appendChild(el('td',{class:'price'},i.price_text || fmt(i.price)));
-      tb.appendChild(tr);
-    });
   }
   render();
+  document.getElementById('exp').addEventListener('click',function(){ SG.setAll(st1,items,true); render(); });
+  document.getElementById('col').addEventListener('click',function(){ SG.setAll(st1,items,false); render(); });
+  /* NEW badge: ads not present in the previous saved run */
+  (async function(){
+    try{
+      var db=await claude.use('db'); if(!db) return;
+      var snap=await db.collection('runs').orderBy('timestamp','desc').limit(10).get();
+      var prev=snap.docs.filter(function(x){return x.exists;}).map(function(x){return x.data();})
+        .filter(function(r){return String(r.timestamp)<String(D.timestamp||D.date);})[0];
+      if(!prev) return;
+      var seen={}; (prev.items||[]).forEach(function(i){ if(i&&i.url) seen[SG.norm(i.url)]=1; });
+      items.forEach(function(i){ i._new=!seen[SG.norm(i.url)]; });
+      render();
+    }catch(e){}
+  })();
 
   var sites = document.getElementById('sites');
   if ((D.sites_checked||[]).length){
@@ -473,7 +350,7 @@
 </script>
 <script>
 (function(){
-  var CATS=['Mighty Boys','Tales from the Crypt','Kolosální Conan','Banda','Criminal','Punisher'];
+  var CATS=SG.cats([]);
   var vL=document.getElementById('v-latest'), vH=document.getElementById('v-hist');
   var started=false;
   function show(h){
@@ -547,17 +424,36 @@
     });
     return list;
   }
+  var st2=SG.store('cs-open-hist');
+  document.getElementById('h-exp').addEventListener('click',function(){ SG.setAll(st2,L,true); render(); });
+  document.getElementById('h-col').addEventListener('click',function(){ SG.setAll(st2,L,false); render(); });
   function render(){
     var tb=document.getElementById('h-rows'); tb.textContent='';
     var list=filtered();
-    if(!list.length){var tr=el('tr'); tr.appendChild(el('td',{colspan:'8',class:'empty'},L.length?'No listings match.':'No history yet.')); tb.appendChild(tr); return;}
-    list.forEach(function(l){
+    if(!list.length){var tr0=el('tr'); tr0.appendChild(el('td',{colspan:'8',class:'empty'},L.length?'No listings match.':'No history yet.')); tb.appendChild(tr0); return;}
+    SG.render({tbody:tb, list:list, ncols:8, sort:st.sort, force:!!st.q, st:st2, rerender:render,
+      cmp:function(a,b){
+        if(st.sort!=='first'&&st.sort!=='last') return null;
+        var f=st.sort; function mx(g){return g.items.reduce(function(m,l){return String(l[f])>m?String(l[f]):m;},'');}
+        return mx(b).localeCompare(mx(a));
+      },
+      summary:function(g){
+        var act=g.items.filter(function(l){return l.status==='active';});
+        var nums=act.map(function(l){return l.price;}).filter(function(p){return typeof p==='number';});
+        return {count:g.items.length+(g.items.length===1?' listing':' listings')+' · '+act.length+' active',
+                price:nums.length?SG.range(Math.min.apply(null,nums),Math.max.apply(null,nums)):'—'};
+      },
+      adRows:function(l){ return histRows(l); }});
+  }
+  function histRows(l){
+      var out=[];
       var tr=el('tr');
       var t=el('td'); t.appendChild(el('a',{href:l.url,target:'_blank',rel:'noopener'},l.title));
+      if(l._x){ t.appendChild(document.createTextNode(' ')); t.appendChild(el('span',{class:'badge warn'},'same seller?')); }
       if(l.prices.length>1){ t.appendChild(document.createTextNode(' ')); var b=el('button',{class:'toggle',type:'button'},(openRows[l.k]?'▾':'▸')+' '+l.prices.length+' prices');
         b.addEventListener('click',function(){openRows[l.k]=!openRows[l.k]; render();}); t.appendChild(b); }
       tr.appendChild(t);
-      var c=el('td'); c.appendChild(el('span',{class:'chip'},l.cat)); tr.appendChild(c);
+      tr.appendChild(el('td'));
       tr.appendChild(el('td',null,l.site+(l.place?' · '+l.place:'')));
       tr.appendChild(el('td',null,d(l.first)));
       tr.appendChild(el('td',null,d(l.last)));
@@ -565,13 +461,13 @@
       tr.appendChild(el('td',{class:'price'},l.price_text));
       var ch=el('td',{class:'price'+(l.change<0?' down':l.change>0?' up':'')}, l.change? (l.change>0?'+':'−')+fmt(Math.abs(l.change)) : '');
       tr.appendChild(ch);
-      tb.appendChild(tr);
+      out.push(tr);
       if(openRows[l.k]){
         var hr=el('tr',{class:'hist-row'}); var td=el('td',{colspan:'8'});
         td.textContent='Price history: '+l.prices.map(function(p){return d(p.ts)+' – '+p.text;}).join('  →  ');
-        hr.appendChild(td); tb.appendChild(hr);
+        hr.appendChild(td); out.push(hr);
       }
-    });
+      return out;
   }
   function stats(){
     var box=document.getElementById('h-stats'); box.textContent='';

@@ -263,9 +263,39 @@ def antikavion(term):
     return out, code
 
 
+def ulovknihu(term):
+    """UlovKnihu.cz – one search across 160+ Czech and Slovak antikvariáty (run by Knihobot).
+    Each result: <h2> title, seller "Name (City)", optional "Doprava: od N Kč", price, "Do obchodu" link.
+    Added 2026-11-28 without a live test (the site was not reachable from that chat): if the page
+    layout differs, this returns a parser error instead of silently reporting 0 finds – then fix it."""
+    url = f"https://ulovknihu.cz/search?q={q(term)}"
+    body, code = fetch(url)
+    if body is None:
+        return None, code
+    out = []
+    for blk in re.split(r"<h2[\s>]", body)[1:]:
+        title = clean(blk.split("</h2>", 1)[0].split(">", 1)[-1])
+        rest = blk.split("</h2>", 1)[-1]
+        text = re.sub(r"Doprava:\s*od\s*[^()]*?(Kč|€)(\s*\(~[^)]*\))?", " ", clean(rest))
+        price = re.search(r"\(~\s*(\d[\d\s\xa0]*)\s*Kč\)|(\d[\d\s\xa0]*)\s*Kč", text)
+        if not title or not price:
+            continue
+        kc = re.sub(r"\D", "", price.group(1) or price.group(2))
+        nodes = [clean(n) for n in re.findall(r">([^<]+)<", rest)]
+        seller = [n for n in nodes if re.fullmatch(r"[^():]{2,60}\([^()]{2,40}\)", n)]
+        shop = re.search(r'<a[^>]+href="([^"]+)"[^>]*>\s*Do obchodu', rest) or re.search(r'<a[^>]+href="([^"#]+)"', rest)
+        out.append({"title": title, "price": f"{kc} Kč", "place": seller[0] if seller else "", "date": "",
+                    "note": "antikvariát via UlovKnihu",
+                    "url": urllib.parse.urljoin("https://ulovknihu.cz/", html.unescape(shop.group(1))) if shop
+                    else f"{url}&t={q(title)}"})
+    if not out and "Do obchodu" in body:
+        return None, "parser found no results although the page has prices – page layout changed?"
+    return out, code
+
+
 SITES = {"trhknih": trhknih, "restorio": restorio, "knihobot": knihobot, "reknihy": reknihy,
          "antikavion": antikavion, "bazos": bazos, "sbazar": sbazar, "komiksbazar": komiksbazar,
-         "antikvariaty": antikvariaty, "arkham": arkham}
+         "antikvariaty": antikvariaty, "arkham": arkham, "ulovknihu": ulovknihu}
 
 
 def run_site(name, terms, results):

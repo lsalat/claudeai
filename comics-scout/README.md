@@ -37,6 +37,7 @@ The full procedure the task follows is in `SKILL.md`.
 | Antikavion | Antiquarian bookshop (only books with a copy for sale) | ✅ searched |
 | Antikvariaty.cz | Antiquarian bookshop catalogue | ✅ searched (rarely has these titles) |
 | Arkham | Comics bookshop (new + second-hand) | ✅ searched |
+| UlovKnihu | Search engine across 160+ Czech/Slovak antikvariáty (run by Knihobot) | ✅ searched (added 2026-11-28) |
 | comicscentrum.cz | Publisher (Kolosální Conan) | ⏸ removed from the scout (2026-11-19) |
 | mightyboys.cz | Publisher (Mighty Boys) | ⏸ removed from the scout (2026-11-19) |
 | Aukro (directly) | Auctions | ❌ Cloudflare blocks cloud requests – partly covered via KomiksBazar |

@@ -11,6 +11,8 @@ Find every current listing for (6 categories):
 5. **Criminal** – comic by Ed Brubaker & Sean Phillips, **Czech edition only** (Criminal deluxe edice 1–2, Každý je zločinec, Noční rozhodnutí, Poslední z nevinných, …). English editions are out of scope. "Criminal" is a common word: on bazaar sites a listing counts only if it also mentions Brubaker, Phillips or komiks/comics; on book catalogues (Trh knih, Knihobot, Antikavion, …) a title starting with "Criminal" is enough. `report.py` applies this.
 6. **Punisher** – only **Punisher 1, 2, 3 and 4**. The listing does not have to say CZ / česky. Volume 5 and higher, English editions (Omnibus, Complete Collection, Marvel Knights, "Volume") and non-comic items (DVD, figures, T-shirts, posters, the TV series) are dropped by `report.py`; listings with no volume number are kept.
 
+**Omnibus and OHC editions are out of scope** (any title containing "omnibus" or "OHC"; `report.py` drops them).
+
 **Sold-out items are out of scope:** anything marked "Vyprodáno", "Momentálně nedostupné", "Není skladem", "sold out" or "out of stock" is dropped everywhere (`report.py` does this).
 
 Write ALL findings to a fresh dated file. Do **not** compare with earlier days.
@@ -22,7 +24,7 @@ Write ALL findings to a fresh dated file. Do **not** compare with earlier days.
 
 2. **Search all sites** (takes about 2 minutes – give the command a 10-minute timeout):
    `python3 scout.py --terms search-terms.txt > /tmp/results.json`
-   - Sites: Bazoš, Sbazar, KomiksBazar (collector ads + antiquarian offers, which also include many **Aukro** listings), Trh knih, Knihobot, Reknihy, Restorio, Antikavion, Antikvariaty.cz, Arkham.
+   - Sites: Bazoš, Sbazar, KomiksBazar (collector ads + antiquarian offers, which also include many **Aukro** listings), Trh knih, Knihobot, Reknihy, Restorio, Antikavion, Antikvariaty.cz, Arkham, **UlovKnihu** (one search across 160+ Czech/Slovak antikvariáty; parser added 2026-11-28 without a live test – if its status says "parser found no results…", report it so the parser `ulovknihu()` in `scout.py` can be fixed).
    - Each site pauses 2–6 s between requests and stops at its first error/block. Exit code 2 means at least one site stopped – check the `status` field per site and report it. Never retry a blocked site.
 
 3. **Publisher shops** – none. mightyboys.cz and comicscentrum.cz are **not** checked (removed from the scout on 2026-11-19).
