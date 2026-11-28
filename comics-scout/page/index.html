@@ -252,7 +252,7 @@ window.SG=(function(){
   var CATS = SG.cats(D.items||[]);
   var SOLD = /vyprod|nedostupn|není skladem|neni skladem|sold out|out of stock/i;
   var AGENT = /agent[\s-]*strachu/i;  /* Agent strachu is out of scope (2026-11-28) */
-  var items = (D.items||[]).filter(function(i){ return !SOLD.test([i.title,i.price_text,i.place].join(' ')) && !AGENT.test((i.title||'')+' '+(i.url||'')); });
+  var items = (D.items||[]).filter(function(i){ return !SOLD.test([i.title,i.price_text,i.place].join(' ')) && !AGENT.test(i.title||''); });
   var state = {cat:'All', q:'', sort:'name'};
   var fmt = function(n){ return n==null ? '—' : n.toLocaleString('cs-CZ') + ' Kč'; };
 
@@ -380,7 +380,7 @@ window.SG=(function(){
       (r.items||[]).forEach(function(i){
         if(!i||!i.url) return;
         if(/vyprod|nedostupn|není skladem|neni skladem|sold out|out of stock/i.test([i.title,i.price_text,i.place].join(' '))) return;
-        if(/agent[\s-]*strachu/i.test((i.title||'')+' '+(i.url||''))) return;  /* Agent strachu is out of scope */
+        if(/agent[\s-]*strachu/i.test(i.title||'')) return;  /* Agent strachu is out of scope */
         var k=norm(i.url), l=map[k];
         if(!l) l=map[k]={k:k,first:r.timestamp,firstRun:ri,prices:[],seen:0,lastRun:-1};
         if(l.lastRun!==ri) l.seen++;

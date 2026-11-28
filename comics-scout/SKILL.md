@@ -11,7 +11,7 @@ Find every current listing for (6 categories):
 5. **Criminal** – comic by Ed Brubaker & Sean Phillips, **Czech edition only** (Criminal deluxe edice 1–2, Každý je zločinec, Noční rozhodnutí, Poslední z nevinných, …). English editions are out of scope. "Criminal" is a common word: on bazaar sites a listing counts only if it also mentions Brubaker, Phillips or komiks/comics; on book catalogues (Trh knih, Knihobot, Antikavion, …) a title starting with "Criminal" is enough. `report.py` applies this.
 6. **Punisher** – only **Punisher 1, 2, 3 and 4**. The listing does not have to say CZ / česky. Volume 5 and higher, English editions (Omnibus, Complete Collection, Marvel Knights, "Volume") and non-comic items (DVD, figures, T-shirts, posters, the TV series) are dropped by `report.py`; listings with no volume number are kept.
 
-**Agent strachu (Mighty Boys) is out of scope** – any listing whose title or URL mentions "Agent strachu" is dropped, even if it also names Přístav Země (`report.py` and the page do this).
+**Agent strachu (Mighty Boys) is out of scope** – any listing whose **title** mentions "Agent strachu" is dropped, even if it also names Přístav Země (`report.py`, `chart.py` and the page do this). Only the title counts: a Přístav Země ad whose web address happens to contain "agent-strachu" (e.g. the 12 222 Kč collector's edition on Bazoš, Praha 4) stays as long as it is available.
 
 **Omnibus and OHC editions are out of scope** (any title containing "omnibus" or "OHC"; `report.py` drops them).
 

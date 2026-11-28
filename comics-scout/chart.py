@@ -82,8 +82,6 @@ def book(cat, title):
         return "Kolosální Conan vol. 1"
     if cat == "Mighty Boys":
         se = bool(re.search(r"sberatel|limit|\bse\b", t))
-        if "agent strachu" in t:
-            return "Agent strachu + Přístav Země (CHECK)"
         if "trojka" in t:
             return "Trojka – collector's" if se else "Trojka – normal / not stated"
         return "Přístav Země / Zatmění – collector's" if se else "Přístav Země / Zatmění – normal / not stated"
@@ -102,6 +100,8 @@ def listings_of(run):
         if not i or not i.get("url"):
             continue
         if SOLD_OUT.search(" ".join(str(i.get(k) or "") for k in ("title", "price_text", "place"))):
+            continue
+        if re.search(r"agent[\s-]*strachu", str(i.get("title") or ""), re.I):  # Agent strachu is out of scope (title only)
             continue
         k = url_key(i["url"])
         if k in seen:

@@ -67,7 +67,7 @@ for site, v in d.items():
         for it in items:
             t = it["title"]; tl = t.lower()
             if any(n in tl for n in NOISE): continue
-            if re.search(r"agent[\s-]*strachu", _plain(t) + " " + it.get("url","").lower()): continue   # Agent strachu is out of scope (2026-11-28)
+            if re.search(r"agent[\s-]*strachu", _plain(t)): continue   # Agent strachu is out of scope (2026-11-28); title only – a Přístav Země ad whose URL says agent-strachu stays
             if re.search(r"omnibus|\bohc\b", tl): continue   # omnibus / OHC editions are out of scope (2026-11-28)
             c = cat(t, site, it.get("url",""))
             if site == "arkham" and c is None: continue
