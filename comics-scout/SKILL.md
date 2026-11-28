@@ -3,12 +3,13 @@
 Instructions for the scheduled Claude task. Everything runs in the cloud; never use a browser or the user's computer.
 
 ## Goal
-Find every current listing for (5 categories):
+Find every current listing for (6 categories):
 1. **Mighty Boys** – only **Přístav Země / Zatmění** (one book by Zack Kaplan) and **Trojka**, both normal and collector's (sběratelská) edition
 2. **Tales from the Crypt** comics (any edition)
-3. **Kolosální Conan** (Comics Centrum) – only **vol. 1** and any newer volume (6+). **Excluded:** vol. 2 z Cimerie, vol. 3 Král aquilonský, vol. 4 Kapitán pirátů, vol. 5 Mstitel. `report.py` drops these automatically; mixed bundle ads are kept.
+3. **Kolosální Conan** (Comics Centrum) – **vol. 1 only**. **Excluded:** every other volume – vol. 2 z Cimerie, vol. 3 Král aquilonský, vol. 4 Kapitán pirátů, vol. 5 Mstitel and any higher number. `report.py` drops these automatically; mixed bundle ads are kept.
 4. **Banda** – Czech edition of *The Boys* by Garth Ennis (publisher Crew), every volume (Karty jsou rozdaný, Nakládačka, …). English *The Boys* editions are out of scope.
 5. **Criminal** – comic by Ed Brubaker & Sean Phillips, **Czech edition only** (Criminal deluxe edice 1–2, Každý je zločinec, Noční rozhodnutí, Poslední z nevinných, …). English editions are out of scope. "Criminal" is a common word: on bazaar sites a listing counts only if it also mentions Brubaker, Phillips or komiks/comics; on book catalogues (Trh knih, Knihobot, Antikavion, …) a title starting with "Criminal" is enough. `report.py` applies this.
+6. **Punisher** – only **Punisher 1, 2, 3 and 4**. The listing does not have to say CZ / česky. Volume 5 and higher, English editions (Omnibus, Complete Collection, Marvel Knights, "Volume") and non-comic items (DVD, figures, T-shirts, posters, the TV series) are dropped by `report.py`; listings with no volume number are kept.
 
 **Sold-out items are out of scope:** anything marked "Vyprodáno", "Momentálně nedostupné", "Není skladem", "sold out" or "out of stock" is dropped everywhere (`report.py` does this).
 
@@ -30,7 +31,7 @@ Write ALL findings to a fresh dated file. Do **not** compare with earlier days.
    `python3 report.py /tmp/results.json history/listings-YYYY-MM-DD.txt` (today's date, Prague time).
    Then open the file and review it:
    - remove anything that is clearly not one of the wanted comics (the script removes known noise, but new noise can appear),
-   - remove any excluded Conan volume the script missed (z Cimerie, Král aquilonský, Kapitán pirátů, Mstitel, vol. 2–5),
+   - remove any excluded Conan volume the script missed (z Cimerie, Král aquilonský, Kapitán pirátů, Mstitel, any volume other than 1) and any Punisher volume 5 or higher or English edition,
    - mark suspiciously cheap listings with `CHECK:`.
    If a file for today already exists, overwrite it.
 
@@ -41,7 +42,7 @@ Write ALL findings to a fresh dated file. Do **not** compare with earlier days.
    (slug `4debf014-8821-4d59-9a58-2fbf034acd4e`, https://claude.ai/artifact/Ad5jGHU2bTPriSMAjBxNow). Never create a new artifact.
    - Read it with `read_artifact` (gives the HTML and the live version).
    - Replace ONLY the JSON inside `<script id="scout-data" type="application/json"> ... </script>`; keep everything else unchanged.
-   - JSON shape: `{"date": "YYYY-MM-DD", "timestamp": "YYYY-MM-DD HH:MM" (Prague time, `TZ=Europe/Prague date '+%Y-%m-%d %H:%M'`), "note": "", "sites_checked": [...], "sites_failed": [...], "items": [{"cat": "Mighty Boys" | "Tales from the Crypt" | "Kolosální Conan" | "Banda" | "Criminal", "title": "short title incl. edition", "price": number in Kč or null, "price_text": "price as shown", "site": "site name", "place": "location or short note", "url": "listing URL"}]}`
+   - JSON shape: `{"date": "YYYY-MM-DD", "timestamp": "YYYY-MM-DD HH:MM" (Prague time, `TZ=Europe/Prague date '+%Y-%m-%d %H:%M'`), "note": "", "sites_checked": [...], "sites_failed": [...], "items": [{"cat": "Mighty Boys" | "Tales from the Crypt" | "Kolosální Conan" | "Banda" | "Criminal" | "Punisher", "title": "short title incl. edition", "price": number in Kč or null, "price_text": "price as shown", "site": "site name", "place": "location or short note", "url": "listing URL"}]}`
    - Include every listing from today's file. Leave `note` empty unless something important needs saying (e.g. a site could not be checked).
    - Publish the full updated HTML with `publish_version` (slug + `base_version` from `read_artifact`; omit title and icon). On a version conflict, read again and retry once.
    - If the scout itself failed, still update the page: keep the old items, set `date` and `timestamp` to now and `note` to a one-line explanation of what failed.
@@ -49,7 +50,7 @@ Write ALL findings to a fresh dated file. Do **not** compare with earlier days.
 
 7. **Report – in Conan comic style.** Send the report twice: with SendUserMessage (Markdown) and with PushNotification (this one becomes the phone push banner and the Gmail body, so it must be sent every run, inside `<routine_summary>` tags). Same facts in both.
    - **Style:** a short sword-and-sorcery comic issue. Cover headline in capitals with ⚔️ (e.g. `⚔️ COMICS SCOUT – THE HUNT OF 19 NOVEMBER ⚔️`), narrator caption boxes in an old-chronicle voice (in Markdown use `>` blockquotes; in the e-mail use lines framed like `【 … 】`), one "panel" per category with a bold/CAPS heading and a 💰 loot list, sound effects for highlights (`KRAKK!` for a bargain, `TICK-TOCK…` for an auction ending soon, `SKREEE!` for a blocked site), and a closing `NEXT ISSUE: …` line. Write the narration yourself – never quote Robert E. Howard or any comic.
-   - **The facts stay exact and complete:** number of listings per category and per site; the most interesting finds – cheapest offer per title, anything clearly below normal price (e.g. Kolosální Conan vol. 1 under ~30 000 Kč, Přístav Země / Zatmění or Trojka near their original price (1 969 Kč / 528 Kč), Banda or Criminal volumes under their shop price), auctions ending soon – with price, site and URL; any site that stopped or could not be checked; links to the new file on GitHub and to the Claude page.
+   - **The facts stay exact and complete:** number of listings per category and per site; the most interesting finds – cheapest offer per title, anything clearly below normal price (e.g. Kolosální Conan vol. 1 under ~30 000 Kč, Přístav Země / Zatmění or Trojka near their original price (1 969 Kč / 528 Kč), Banda, Criminal or Punisher volumes under their shop price), auctions ending soon – with price, site and URL; any site that stopped or could not be checked; links to the new file on GitHub and to the Claude page.
    - The first sentence of the PushNotification is a plain, informative banner (e.g. `⚔️ 18 finds today – Kolosální Conan vol. 1 from 37 000 Kč on Bazoš!`). Keep the e-mail under ~300 words, plain text (no Markdown tables).
 
 ## History database

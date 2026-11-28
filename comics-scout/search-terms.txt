@@ -30,3 +30,10 @@ criminal brubaker
 criminal komiks
 criminal phillips
 brubaker phillips
+
+# Punisher – only vol. 1–4 (report.py drops volume 5+ and English editions / non-comic items)
+punisher komiks
+punisher 1
+punisher 2
+punisher 3
+punisher 4

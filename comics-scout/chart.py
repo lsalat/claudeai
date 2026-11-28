@@ -24,7 +24,7 @@ Exit code 0 = chart written, 1 = no data. Prints one line: "Chart ready – …"
 import json, os, re, sys, unicodedata
 from collections import defaultdict
 
-CAT_ORDER = ["Kolosální Conan", "Mighty Boys", "Banda", "Criminal", "Tales from the Crypt"]
+CAT_ORDER = ["Kolosální Conan", "Mighty Boys", "Banda", "Criminal", "Punisher", "Tales from the Crypt"]
 RED, GREY, BLUE = "#e34948", "#b4b2a9", "#2a78d6"
 INK, SEC, MUT, GRID = "#0b0b0b", "#52514e", "#898781", "#e1e0d9"
 
@@ -79,9 +79,6 @@ def book(cat, title):
     if cat == "Kolosální Conan":
         if any(w in t for w in ("lovci", "temny elf", "komiksy", "bundle", "atd")):
             return "Kolosální Conan – bundle ads"
-        m = re.search(r"kolosalni conan\s*(\d+)", t)
-        if m and int(m.group(1)) >= 6:
-            return f"Kolosální Conan vol. {m.group(1)}"
         return "Kolosální Conan vol. 1"
     if cat == "Mighty Boys":
         se = bool(re.search(r"sberatel|limit|\bse\b", t))
@@ -90,6 +87,9 @@ def book(cat, title):
         if "trojka" in t:
             return "Trojka – collector's" if se else "Trojka – normal / not stated"
         return "Přístav Země / Zatmění – collector's" if se else "Přístav Země / Zatmění – normal / not stated"
+    if cat == "Punisher":
+        m = re.search(r"punisher\D{0,12}?(\d{1,2})\b", t)
+        return f"Punisher {m.group(1)}" if m and 1 <= int(m.group(1)) <= 4 else "Punisher – volume not stated"
     if cat == "Tales from the Crypt":
         return "Tales from the Crypt"
     return "Other"

@@ -388,7 +388,7 @@
   var D;
   try { D = JSON.parse(document.getElementById('scout-data').textContent); }
   catch(e){ D = {date:'', items:[], sites_checked:[], sites_failed:[], note:'Could not read the data block.'}; }
-  var CATS = ['Mighty Boys','Tales from the Crypt','Kolosální Conan','Banda','Criminal'];
+  var CATS = ['Mighty Boys','Tales from the Crypt','Kolosální Conan','Banda','Criminal','Punisher'];
   var SOLD = /vyprod|nedostupn|není skladem|neni skladem|sold out|out of stock/i;
   var items = (D.items||[]).filter(function(i){ return !SOLD.test([i.title,i.price_text,i.place].join(' ')); });
   var state = {cat:'All', q:'', sort:'name'};
@@ -473,7 +473,7 @@
 </script>
 <script>
 (function(){
-  var CATS=['Mighty Boys','Tales from the Crypt','Kolosální Conan','Banda','Criminal'];
+  var CATS=['Mighty Boys','Tales from the Crypt','Kolosální Conan','Banda','Criminal','Punisher'];
   var vL=document.getElementById('v-latest'), vH=document.getElementById('v-hist');
   var started=false;
   function show(h){
