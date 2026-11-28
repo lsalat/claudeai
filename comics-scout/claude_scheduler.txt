@@ -1,5 +1,5 @@
 CLAUDE SCHEDULED TASKS – Comics scout agent
-Last updated: 2026-11-28 17:00 (Prague time)
+Last updated: 2026-11-28 17:45 (Prague time)
 ========================================================================
 
 This agent has two scheduled tasks. Only the first one is active.
@@ -24,11 +24,14 @@ Chart:              chart.py – one row per book, one dot per listing: red = ac
 History:            every run saved as runs/YYYY-MM-DD_HH-MM in the Claude page's database;
                     History tab on the page (first/last seen, price changes, gone, CSV export)
 Connectors:         Claude_Docs, Claude_Code_Remote, Gmail (Gmail must be added in the task's settings)
+Facebook:           4 public comic groups via Apify (apify/facebook-groups-scraper), newest 8 posts/group/run,
+                    APIFY_TOKEN secret + api.apify.com allowed in the task's cloud environment (Default)
 GitHub repo:        lsalat/claudeai, folder comics-scout/ (branch main)
 Claude page:        https://claude.ai/artifact/Ad5jGHU2bTPriSMAjBxNow
                     ("Comics scout – latest findings", slug 4debf014-8821-4d59-9a58-2fbf034acd4e)
 Created:            2026-11-08
-Last changed:       2026-11-28 (bigger fonts in the e-mail chart; phone push off; added 6th category Punisher 1–4; Kolosální Conan
+Last changed:       2026-11-28 17:45 (added Facebook: 4 comic groups through Apify, newest 8 posts per group,
+                    token in the APIFY_TOKEN environment secret). Earlier 2026-11-28 (bigger fonts in the e-mail chart; phone push off; added 6th category Punisher 1–4; Kolosální Conan
                     narrowed to vol. 1 only). Earlier, 2026-11-23 (chart changed from candles to dots – red active, grey past,
                     blue alert limit; external database removed; only the Gmail
                     e-mail is sent). Earlier, 2026-11-19: (price-candle chart e-mailed via Gmail as an attachment, with
@@ -49,6 +52,8 @@ Run the daily comics scout. Everything runs in the cloud; do not use any browser
 Scope (6 categories): Mighty Boys (only Přístav Země / Zatmění and Trojka, normal + collector's; second-hand listings only), Tales from the Crypt (any edition), Kolosální Conan (Comics Centrum; vol. 1 only), Banda (Czech edition of The Boys by Garth Ennis, publisher Crew, all volumes; English The Boys editions are out of scope), and Criminal (comic by Ed Brubaker & Sean Phillips, Czech edition only – e.g. Criminal deluxe edice 1–2, Každý je zločinec, Noční rozhodnutí, Poslední z nevinných; English editions such as Coward, Lawless, Image/Marvel volumes are out of scope; on bazaar sites a listing counts only if it also mentions Brubaker, Phillips or komiks/comics – report.py applies this), and Punisher (only Punisher 1, 2, 3 and 4; the listing does not need to say CZ / česky; drop volume 5 and higher, English editions such as Omnibus / Complete Collection / Marvel Knights / "Volume", and non-comic items such as DVDs, figures, T-shirts, posters or the TV series – report.py applies this; listings without a volume number are kept).
 
 Do NOT check the publisher shops mightyboys.cz or comicscentrum.cz – they are no longer part of the scout.
+
+FACEBOOK: scout.py also reads 4 public Facebook comic groups through Apify (site "facebook"; it uses the APIFY_TOKEN environment variable by itself – never print the token). It reads only the newest 8 posts per group (a hard cap that keeps the run inside Apify's free credit): run scout.py only ONCE per run, never call Apify in any other way and never raise the cap. Facebook posts are treated like any other site, named "Facebook": they go into the listings file, the HTML report, the artifact items (site "Facebook", place = the group name), the history, the chart and the e-mail, with the same filters and exclusions. The "facebook" section of scout.py's JSON has a "status" and a "groups" field. If its status is "ok", add "Facebook" to sites_checked; if it is "stopped" or "partial" (e.g. APIFY_TOKEN missing, Apify free credit used up, a group private or empty), add "Facebook (<short reason>)" to sites_failed and report it under "Couldn't check" / SKREEE!. Facebook Marketplace is not searched.
 
 EXCLUSION (applies everywhere – listings file, artifact, reports, chart): ignore every Kolosální Conan listing whose title contains "z Cimerie" / "z Cimmerie", "Král aquilonský", "Kapitán pirátů" or "Mstitel" (match without diacritics and case: "cimer", "cimmer", "aquilon", "pirat", "mstitel"), and also every numbered volume other than 1 (e.g. "Kolosální Conan 2", "Kolosální Conan 5: Mstitel", "Kolosální Conan 6"), because only vol. 1 is wanted (2 = z Cimerie, 3 = Král aquilonský, 4 = Kapitán pirátů, 5 = Mstitel). Keep vol. 1 (incl. "Kolosální Conan 1" and plain "Kolosální Conan") and mixed bundle ads. Likewise ignore every Punisher listing that names volume 5 or higher.
 

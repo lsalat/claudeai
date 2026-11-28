@@ -58,12 +58,12 @@ def excluded_punisher(title):
     t = _plain(title)
     m = re.search(r"punisher\D{0,12}?(\d{1,2})\b", t)
     return bool(m and not 1 <= int(m.group(1)) <= 4)
-SOLD_OUT = re.compile(r"vyprod|nedostupn|není skladem|neni skladem|sold out|out of stock", re.I)
+SOLD_OUT = re.compile(r"vyprod|nedostupn|není skladem|neni skladem|sold out|out of stock|\bprod[aá]no\b|\bpredan[eé]\b", re.I)
 NOISE = ["hell boys","hot boys","star wars","agent jfk","stmívání","garfield","xb-1","fantasy & science","harley","americký upír","comicsy v angličtině","conan doyl","pobřežní piráti","na stopě","crypto"]
-NAMES = {"trhknih":"Trh knih","knihobot":"Knihobot","reknihy":"Reknihy","restorio":"Restorio","antikavion":"Antikavion","bazos":"Bazoš","sbazar":"Sbazar","komiksbazar":"KomiksBazar","antikvariaty":"Antikvariaty.cz","arkham":"Arkham (shop)","ulovknihu":"UlovKnihu"}
+NAMES = {"trhknih":"Trh knih","knihobot":"Knihobot","reknihy":"Reknihy","restorio":"Restorio","antikavion":"Antikavion","bazos":"Bazoš","sbazar":"Sbazar","komiksbazar":"KomiksBazar","antikvariaty":"Antikvariaty.cz","arkham":"Arkham (shop)","ulovknihu":"UlovKnihu","facebook":"Facebook"}
 rows = {"conan":{}, "crypt":{}, "mb":{}, "banda":{}, "criminal":{}, "punisher":{}}; wanted = []; aukro = {"conan":[], "crypt":[], "mb":[], "banda":[], "criminal":[], "punisher":[]}
 for site, v in d.items():
-    for term, items in v["results"].items():
+    for term, items in v.get("results", {}).items():
         for it in items:
             t = it["title"]; tl = t.lower()
             if any(n in tl for n in NOISE): continue
@@ -85,14 +85,14 @@ def line(it, site=None):
     return f"  {it['title'][:58]:<58} | {it['price']:<12} | {extra:<28} | {it['url']}"
 today = re.search(r"(\d{4}-\d{2}-\d{2})", dst).group(1)
 out = [f"COMICS SCOUT – ALL FINDINGS – {today}", "="*45,
- "Sites searched: Bazoš, Sbazar, KomiksBazar (ads + antiquarian offers incl. Aukro), Trh knih, Knihobot, Reknihy, Restorio, Antikavion, Antikvariaty.cz, Arkham, UlovKnihu (160+ antikvariáty).",
- "Not checked: Aukro directly (Cloudflare), ComicsDB Bazar (blocks bots), Facebook (excluded).",
+ "Sites searched: Bazoš, Sbazar, KomiksBazar (ads + antiquarian offers incl. Aukro), Trh knih, Knihobot, Reknihy, Restorio, Antikavion, Antikvariaty.cz, Arkham, UlovKnihu (160+ antikvariáty), Facebook (4 comic groups, newest 8 posts each).",
+ "Not checked: Aukro directly (Cloudflare), ComicsDB Bazar (blocks bots), Facebook Marketplace (excluded).",
  "Search noise removed. Prices as listed; Aukro prices may be current auction bids.", ""]
 titles = {"conan":"1) KOLOSÁLNÍ CONAN (Comics Centrum – vol. 1 only)", "crypt":"2) TALES FROM THE CRYPT", "mb":"3) MIGHTY BOYS (Přístav Země / Zatmění, Trojka)", "banda":"4) BANDA (The Boys, Garth Ennis – Czech edition)", "criminal":"5) CRIMINAL (Ed Brubaker & Sean Phillips – Czech edition)", "punisher":"6) PUNISHER (vol. 1–4)"}
 for c in ["conan","crypt","mb","banda","criminal","punisher"]:
     out += ["-"*45, titles[c], "-"*45]
     any_ = False
-    for site in ["Bazoš","Sbazar","KomiksBazar","Trh knih","Knihobot","Reknihy","Restorio","Antikavion","Antikvariaty.cz","Arkham (shop)","UlovKnihu"]:
+    for site in ["Bazoš","Sbazar","KomiksBazar","Trh knih","Knihobot","Reknihy","Restorio","Antikavion","Antikvariaty.cz","Arkham (shop)","UlovKnihu","Facebook"]:
         items = rows[c].get(site, [])
         if not items: continue
         any_ = True

@@ -25,6 +25,7 @@ Write ALL findings to a fresh dated file. Do **not** compare with earlier days.
 2. **Search all sites** (takes about 2 minutes – give the command a 10-minute timeout):
    `python3 scout.py --terms search-terms.txt > /tmp/results.json`
    - Sites: Bazoš, Sbazar, KomiksBazar (collector ads + antiquarian offers, which also include many **Aukro** listings), Trh knih, Knihobot, Reknihy, Restorio, Antikavion, Antikvariaty.cz, Arkham, **UlovKnihu** (one search across 160+ Czech/Slovak antikvariáty; parser added 2026-11-28 without a live test – if its status says "parser found no results…", report it so the parser `ulovknihu()` in `scout.py` can be fixed).
+   - **Facebook comic groups** (through Apify, actor `apify/facebook-groups-scraper`, token in the environment variable `APIFY_TOKEN`): Comics Burza SK & CZ, Ultimátní komiksový komplet / NHM / DC, Komiksový bazar – nákup, prodej a výměna, Komiksový bazar (group URLs in `FB_GROUPS` in `scout.py`). One Apify call per group per run, newest **8 posts per group** (hard cap `FB_POSTS_PER_GROUP`, plus a spending cap per call) – about 960 posts ≈ $4.80 a month, inside Apify's free ~$5 credit. Facebook has no keyword search there: the scout keeps only post lines that match a search term (one listing per matching line; the link is the post). Posts starting with "Hledám / Sháním / Koupím" are wanted ads; posts marked "PRODÁNO" are dropped. The `facebook` section of the JSON has a `groups` field with posts read and newest/oldest post time per group. If the token is missing, the free credit is used up or a group returns nothing (private), Facebook is reported as stopped / partial and the other sites carry on. Facebook Marketplace is NOT searched.
    - Each site pauses 2–6 s between requests and stops at its first error/block. Exit code 2 means at least one site stopped – check the `status` field per site and report it. Never retry a blocked site.
 
 3. **Publisher shops** – none. mightyboys.cz and comicscentrum.cz are **not** checked (removed from the scout on 2026-11-19).
@@ -76,7 +77,7 @@ Details: `claude_scheduler.txt`, steps 4–6.
 ## Not covered
 - **Aukro directly** – Cloudflare blocks cloud requests (partly covered through KomiksBazar).
 - **ComicsDB Bazar** – blocks automated access ("Access Forbidden").
-- **Facebook Marketplace** – excluded by the user.
+- **Facebook Marketplace** – excluded by the user (only the 4 Facebook comic groups are read).
 
 ## Rules
 - Read only: never contact sellers, log in or buy anything.

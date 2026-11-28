@@ -6,7 +6,8 @@ Usage:
   python3 scout.py "kolosální conan" "mighty boys"       # terms on the command line
 
 Sites: bazos, sbazar, komiksbazar (classified ads + antiquarian offers),
-antikvariaty, arkham.
+antikvariaty, arkham, trhknih, restorio, knihobot, reknihy, antikavion,
+facebook (4 comic groups through Apify; needs APIFY_TOKEN; newest 8 posts per group).
 
 Polite by design: each site is searched one term at a time with a random
 2–6 s pause between requests; different sites run in parallel. A site stops
@@ -293,12 +294,139 @@ def ulovknihu(term):
     return out, code
 
 
+# ---------- Facebook comic groups (through Apify) ----------
+# Reads the newest posts of a few public Czech/Slovak comic groups with Apify's "Facebook Groups Scraper"
+# (apify/facebook-groups-scraper). Facebook has no keyword search there, so the scout fetches the newest
+# FB_POSTS_PER_GROUP posts of each group ONCE per run and keeps only the lines that match a search term.
+# Cost: about $5 per 1,000 posts on Apify's free plan (~$5 credit a month): 4 groups x 8 posts x 30 days
+# = ~960 posts. Hard caps: maxItems + maxTotalChargeUsd per group call. Token: environment variable APIFY_TOKEN.
+FB_GROUPS = {
+    "Comics Burza SK & CZ": "https://www.facebook.com/groups/514000108621654",
+    "Ultimátní komiksový komplet / NHM / DC": "https://www.facebook.com/groups/1568507513403570",
+    "Komiksový bazar – nákup, prodej a výměna": "https://www.facebook.com/groups/1617834801812758",
+    "Komiksový bazar": "https://www.facebook.com/groups/1416722865315630",
+}
+FB_POSTS_PER_GROUP = 8          # HARD CAP – never raise without checking the Apify free credit
+FB_MAX_USD_PER_GROUP = 0.06     # Apify stops a group's run once it has cost this much (8 posts ≈ $0.04)
+FB_ACTOR = "apify~facebook-groups-scraper"
+
+
+def _plain(s):
+    import unicodedata
+    return "".join(ch for ch in unicodedata.normalize("NFKD", (s or "").lower()) if not unicodedata.combining(ch))
+
+
+def _fb_group(name, url, token, out):
+    """One Apify run for one group (run in parallel threads). Stores (posts or None, info) in out[name]."""
+    api = (f"https://api.apify.com/v2/acts/{FB_ACTOR}/run-sync-get-dataset-items"
+           f"?maxItems={FB_POSTS_PER_GROUP}&maxTotalChargeUsd={FB_MAX_USD_PER_GROUP}&timeout=280")
+    body = json.dumps({"startUrls": [{"url": url}], "resultsLimit": FB_POSTS_PER_GROUP,
+                       "viewOption": "CHRONOLOGICAL"})
+    # the token goes in through curl's stdin config, so it never shows in the process list or logs
+    cfg = f'header = "Authorization: Bearer {token}"\n'
+    r = subprocess.run(["curl", "-sS", "-m", "320", "-K", "-", "-X", "POST", "-H", "Content-Type: application/json",
+                        "--data-binary", body, "-w", "\n%{http_code}", api],
+                       input=cfg, capture_output=True, text=True, errors="replace")
+    resp, _, code = r.stdout.rpartition("\n")
+    if code not in ("200", "201"):
+        why = {"401": "Apify token rejected", "402": "Apify free credit used up",
+               "403": "Apify refused (credit/limit?)", "429": "Apify rate limit"}.get(code, "")
+        out[name] = (None, f"HTTP {code or r.stderr.strip()[:100]}" + (f" – {why}" if why else ""))
+        return
+    try:
+        data = json.loads(resp)
+    except ValueError:
+        out[name] = (None, "bad JSON from Apify")
+        return
+    posts = [p for p in data if isinstance(p, dict) and p.get("url") and not p.get("error")]
+    errors = [str(p.get("error") or p.get("errorDescription"))[:100] for p in data if isinstance(p, dict) and p.get("error")]
+    if not posts:
+        out[name] = (None, "no posts returned (private group?)" + (f" – {errors[0]}" if errors else ""))
+        return
+    times = sorted(p.get("time", "") for p in posts if p.get("time"))
+    out[name] = (posts, {"posts": len(posts), "newest": times[-1] if times else "", "oldest": times[0] if times else "",
+                         "group_title": posts[0].get("groupTitle", "")})
+
+
+def _fb_term_match(term, text_plain):
+    """All words of the term must appear: short words (≤3 chars, e.g. '1') as whole words, longer ones as prefixes
+    (so 'zatmění' also matches inflected forms)."""
+    words = _plain(term).split()
+    toks = set(re.findall(r"\w+", text_plain))
+    return all((w in toks) if len(w) <= 3 else re.search(r"\b" + re.escape(w[:max(4, len(w) - 2)]), text_plain)
+               for w in words)
+
+
+FB_PRICE = re.compile(r"(\d[\d \xa0.]{0,8}\d|\d)\s*(kč|kc|czk|,-|€|eur)(?!\w)", re.I)
+FB_WANTED = re.compile(r"^\W*(hledám|hledam|sháním|shanim|koupím|koupim|poptávám|poptavam|kúpim|hľadám)", re.I)
+
+
+def _fb_price(m):
+    if not m:
+        return ""
+    num = re.sub(r"[\s\xa0.]", "", m.group(1))
+    return f"{num} €" if m.group(2).lower() in ("€", "eur") else f"{num} Kč"
+
+
+def facebook_run(terms):
+    """Returns (status, count, results-by-term, per-group info) in the same shape run_site uses."""
+    import os
+    token = os.environ.get("APIFY_TOKEN", "").strip()
+    if not token:
+        return "stopped: APIFY_TOKEN not set", 0, {}, {}
+    got, threads = {}, []
+    for name, url in FB_GROUPS.items():
+        t = threading.Thread(target=_fb_group, args=(name, url, token, got))
+        t.start()
+        threads.append(t)
+    for t in threads:
+        t.join()
+    groups = {n: (info if posts is not None else {"failed": info}) for n, (posts, info) in got.items()}
+    failed = [n for n, (posts, _) in got.items() if posts is None]
+    data, seen = {}, set()
+    for term in terms:
+        new = []
+        for gname, (posts, _) in got.items():
+            for p in posts or []:
+                text = p.get("text") or ""
+                lines = [l.strip() for l in text.splitlines() if l.strip()] or [text]
+                for idx, ln in enumerate(lines):
+                    if not _fb_term_match(term, _plain(ln)):
+                        continue
+                    # one listing per matching line, so a post selling several wanted comics shows each one
+                    u = p["url"] if idx == 0 else f"{p['url']}#l{idx}"
+                    if u in seen:
+                        continue
+                    seen.add(u)
+                    price = FB_PRICE.search(ln) or (FB_PRICE.search(text) if len(FB_PRICE.findall(text)) == 1 else None)
+                    note = "Facebook post" + (" – Poptávka (wanted)" if FB_WANTED.search(text) else "")
+                    new.append({"title": ln[:150], "price": _fb_price(price),
+                                "place": f"FB group: {gname}", "date": (p.get("time") or "")[:10], "note": note,
+                                "url": u})
+        if new:
+            data[term] = new
+    if len(failed) == len(FB_GROUPS):
+        status = "stopped: " + "; ".join(f"{n}: {groups[n]['failed']}" for n in failed)
+    elif failed:
+        status = "partial – failed groups: " + "; ".join(f"{n}: {groups[n]['failed']}" for n in failed)
+    else:
+        status = "ok"
+    return status, len(seen), data, groups
+
+
 SITES = {"trhknih": trhknih, "restorio": restorio, "knihobot": knihobot, "reknihy": reknihy,
          "antikavion": antikavion, "bazos": bazos, "sbazar": sbazar, "komiksbazar": komiksbazar,
-         "antikvariaty": antikvariaty, "arkham": arkham, "ulovknihu": ulovknihu}
+         "antikvariaty": antikvariaty, "arkham": arkham, "ulovknihu": ulovknihu, "facebook": None}
 
 
 def run_site(name, terms, results):
+    if name == "facebook":  # one Apify call per group per run, not one per term
+        try:
+            status, count, data, groups = facebook_run(terms)
+        except Exception as e:
+            status, count, data, groups = f"stopped: error: {e}", 0, {}, {}
+        results[name] = {"status": status, "count": count, "results": data, "groups": groups}
+        return
     seen, data, status = set(), {}, "ok"
     for i, term in enumerate(terms):
         if i:
