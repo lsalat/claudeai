@@ -24,6 +24,13 @@ Review outputs before final delivery.
 ## Rules
 Always present a written plan and wait for approval before beginning any multi-step task.
 
+## Security
+- Always use the security guidance plugin when writing or changing code.
+- After every code change or build, end with one line stating the security risk level:
+  - 🟢 **Risk: Low**: no issues found
+  - 🟡 **Risk: Medium**: minor issues, with a short reason
+  - 🔴 **Risk: High**: serious issues, with what to fix
+
 
 ## Commands
 
