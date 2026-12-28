@@ -33,6 +33,8 @@ NOT_WANTED = re.compile(r"omnibus|\bohc\b|complete collection|marvel knights|\bv
 # Punisher books by other writers. War Zone (Comicsové legendy 9) is by Chuck Dixon, although shops often credit Ennis.
 OTHER_WRITERS = re.compile(r"war ?zone|\baaron\b|\bdixon\b|kingpin|bullseye|\bfrank\b(?! castle)|bez domova|vanoce na odstrel|"
                            r"nejmocnejsi hrdin|war journal|2099")
+# Ads that name Steve Dillon (artist) or Jason Aaron are never wanted, whatever the book (2026-12-28)
+EXCLUDED_NAMES = re.compile(r"\b(steve\s+dillon|dillon\s*,?\s*steve|jason\s+aaron|aaron\s*,?\s*jason)\b")
 ROMAN = {"i": 1, "ii": 2, "iii": 3, "iv": 4}
 NUM = r"(\d{1,2}|iv|i{1,3})"
 VOLUME = re.compile(r"punisher\s*(max)?[\s:.,\[(#–-]*(?:(?:cislo|kniha|dil|cast|c)\b[\s.]*)?" + NUM
@@ -42,7 +44,7 @@ FRANKU_BEFORE = re.compile(r"\b([12])\s*\.\s*(?:cast|dil)\b")
 
 
 # "Punisher 3: Last Days – Brent Schoonover": a different subtitle or author right after the number = not the Ennis series
-FOREIGN_TAIL = re.compile(r"^\W*(?:dil\b|cast\b)?[\s.)\]]*(?::\s*[a-z]|–\s*(?!steve dillon|darick robertson)[a-z])")
+FOREIGN_TAIL = re.compile(r"^\W*(?:dil\b|cast\b)?[\s.)\]]*(?::\s*[a-z]|–\s*(?!darick robertson)[a-z])")
 
 
 def plain(t):
@@ -55,7 +57,7 @@ def _number(s):
 
 def full_name(title):
     t = plain(str(title or "")[:300])   # length cap: a huge hostile title must not stall the regexes
-    if "punisher" not in t or NOT_WANTED.search(t):
+    if "punisher" not in t or NOT_WANTED.search(t) or EXCLUDED_NAMES.search(t):
         return None
     # 1) a known Ennis title
     found = [name for words, name in BOOKS if re.search(r"\b" + words, t)]
