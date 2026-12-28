@@ -1,5 +1,5 @@
 CLAUDE SCHEDULED TASKS – Comics scout agent
-Last updated: 2026-12-28 19:10 (Prague time)
+Last updated: 2026-12-28 19:07 (Prague time)
 ========================================================================
 
 This agent has two scheduled tasks. Only the first one is active.
@@ -25,12 +25,14 @@ History:            every run saved as runs/YYYY-MM-DD_HH-MM in the Claude page'
                     History tab on the page (first/last seen, price changes, gone, CSV export)
 Connectors:         Claude_Docs, Claude_Code_Remote, Gmail (Gmail must be added in the task's settings)
 Facebook:           4 public comic groups via Apify (apify/facebook-groups-scraper), newest 8 posts/group/run,
-                    APIFY_TOKEN secret + api.apify.com allowed in the task's cloud environment (Default)
+                    key = network secret (Bearer) for api.apify.com, path /v2/acts/, in the
+                    cloud environment Default; the task must run in that environment
 GitHub repo:        lsalat/claudeai, folder comics-scout/ (branch main)
 Claude page:        https://claude.ai/artifact/Ad5jGHU2bTPriSMAjBxNow
                     ("Comics scout – latest findings", slug 4debf014-8821-4d59-9a58-2fbf034acd4e)
 Created:            2026-11-08
-Last changed:       2026-12-28 19:10 (Punisher: only Czech books by Garth Ennis, incl. volumes above 4, always with the full
+Last changed:       2026-12-28 19:07 (Facebook: Apify key now a network secret, scout.py no longer
+                    needs the APIFY_TOKEN variable). Earlier 2026-12-28 19:10 (Punisher: only Czech books by Garth Ennis, incl. volumes above 4, always with the full
                     book name; unclear ads and ads naming Steve Dillon or Jason Aaron dropped; rules in punisher.py). Earlier 2026-12-20 15:45 (rich-text links: item names are hyperlinks, no URLs written out as text;
                     Gmail e-mail sent as HTML; HIGHLIGHTS + 30 % price ALERT lines at the top, added 2026-12-19).
                     Earlier 2026-11-28 17:45 (added Facebook: 4 comic groups through Apify, newest 8 posts per group,

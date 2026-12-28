@@ -7,7 +7,7 @@ Usage:
 
 Sites: bazos, sbazar, komiksbazar (classified ads + antiquarian offers),
 antikvariaty, arkham, trhknih, restorio, knihobot, reknihy, antikavion,
-facebook (4 comic groups through Apify; needs APIFY_TOKEN; newest 8 posts per group).
+facebook (4 comic groups through Apify; key: see below; newest 8 posts per group).
 
 Polite by design: each site is searched one term at a time with a random
 2–6 s pause between requests; different sites run in parallel. A site stops
@@ -299,7 +299,9 @@ def ulovknihu(term):
 # (apify/facebook-groups-scraper). Facebook has no keyword search there, so the scout fetches the newest
 # FB_POSTS_PER_GROUP posts of each group ONCE per run and keeps only the lines that match a search term.
 # Cost: about $5 per 1,000 posts on Apify's free plan (~$5 credit a month): 4 groups x 8 posts x 30 days
-# = ~960 posts. Hard caps: maxItems + maxTotalChargeUsd per group call. Token: environment variable APIFY_TOKEN.
+# = ~960 posts. Hard caps: maxItems + maxTotalChargeUsd per group call. Key: stored as a
+# network secret for api.apify.com on the cloud environment; the proxy adds it to the request, so this script
+# never sees it. If the environment variable APIFY_TOKEN is set, that key is sent instead (fallback).
 FB_GROUPS = {
     "Comics Burza SK & CZ": "https://www.facebook.com/groups/514000108621654",
     "Ultimátní komiksový komplet / NHM / DC": "https://www.facebook.com/groups/1568507513403570",
@@ -323,15 +325,21 @@ def _fb_group(name, url, token, out):
     body = json.dumps({"startUrls": [{"url": url}], "resultsLimit": FB_POSTS_PER_GROUP,
                        "viewOption": "CHRONOLOGICAL"})
     # the token goes in through curl's stdin config, so it never shows in the process list or logs
-    cfg = f'header = "Authorization: Bearer {token}"\n'
+    # (no token = the environment's network secret supplies the header outside this script)
+    cfg = f'header = "Authorization: Bearer {token}"\n' if token else ""
     r = subprocess.run(["curl", "-sS", "-m", "320", "-K", "-", "-X", "POST", "-H", "Content-Type: application/json",
                         "--data-binary", body, "-w", "\n%{http_code}", api],
                        input=cfg, capture_output=True, text=True, errors="replace")
     resp, _, code = r.stdout.rpartition("\n")
     if code not in ("200", "201"):
-        why = {"401": "Apify token rejected", "402": "Apify free credit used up",
+        if code in ("", "000"):   # no answer from Apify at all
+            err = r.stderr.strip()
+            out[name] = (None, "api.apify.com blocked by the environment's network settings"
+                         if "CONNECT tunnel failed" in err else f"no connection to Apify – {err[:100]}")
+            return
+        why = {"401": "Apify key missing or rejected (check the api.apify.com network secret)", "402": "Apify free credit used up",
                "403": "Apify refused (credit/limit?)", "429": "Apify rate limit"}.get(code, "")
-        out[name] = (None, f"HTTP {code or r.stderr.strip()[:100]}" + (f" – {why}" if why else ""))
+        out[name] = (None, f"HTTP {code}" + (f" – {why}" if why else ""))
         return
     try:
         data = json.loads(resp)
@@ -392,8 +400,6 @@ def facebook_run(terms):
     """Returns (status, count, results-by-term, per-group info) in the same shape run_site uses."""
     import os
     token = os.environ.get("APIFY_TOKEN", "").strip()
-    if not token:
-        return "stopped: APIFY_TOKEN not set", 0, {}, {}
     got, threads = {}, []
     for name, url in FB_GROUPS.items():
         t = threading.Thread(target=_fb_group, args=(name, url, token, got))
@@ -427,7 +433,10 @@ def facebook_run(terms):
                                 "url": u})
         if new:
             data[term] = new
-    if len(failed) == len(FB_GROUPS):
+    reasons = {groups[n]["failed"] for n in failed}
+    if len(failed) == len(FB_GROUPS) and len(reasons) == 1:
+        status = f"stopped: {reasons.pop()}"
+    elif len(failed) == len(FB_GROUPS):
         status = "stopped: " + "; ".join(f"{n}: {groups[n]['failed']}" for n in failed)
     elif failed:
         status = "partial – failed groups: " + "; ".join(f"{n}: {groups[n]['failed']}" for n in failed)
