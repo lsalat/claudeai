@@ -152,9 +152,49 @@ window.SG=(function(){
       n=m?m[1]:/kazdy je zlocinec/.test(t)?'1':/posledni z nevinnych/.test(t)?'2':/nocni rozhodnuti/.test(t)?'3':(dl?'1':null);
       if(n) return G('c'+n+'|'+dl,'Criminal '+n+' – '+(dl?'deluxe edition':'regular edition'));
     }
-    if(cat==='Punisher'){ m=/punisher\D{0,3}(\d+)/.exec(t); if(m) return G('p'+m[1],'Punisher '+m[1]); }
+    if(cat==='Punisher'){ n=punisher(i.title)||String(i.title||''); return G('p|'+n,n); }
     var base=String(i.title||'').replace(/\(.*?\)/g,'').trim();
     return G('t|'+strip(base),base||'Other');
+  }
+  /* Punisher: only Czech books by Garth Ennis, under their full name (null = not wanted).
+     Same rules as punisher.py in the scout's GitHub folder: change both together. */
+  var PB=[['kolebky do hrobu','Punisher MAX: Od kolébky do hrobu'],['na zacatku','Punisher MAX 1: Na začátku'],['irska kuchyn','Punisher MAX 2: Irská kuchyně'],
+    ['maticka rus','Punisher MAX 3: Matička Rus'],['dole je nahore','Punisher MAX 4: Dole je nahoře, černá je bílá'],['otrokar','Punisher MAX 5: Otrokáři'],
+    ['barracuda','Punisher MAX 6: Barracuda'],['muz z kamene','Punisher MAX 7: Muž z kamene'],['vdovy','Punisher MAX 8: Vdovy'],
+    ['dlouha chladna tma','Punisher MAX 9: Dlouhá chladná tma'],['valley forge','Punisher MAX 10: Valley Forge, Valley Forge'],
+    ['svet sovetu','Punisher MAX: Svět sovětů'],['ceta','Punisher MAX: Četa']];
+  var P_NO=/omnibus|\bohc\b|complete collection|marvel knights|\bvolume\b|\bvol\b|english|anglick|\bdvd\b|blu-?ray|figur|funko|\btric?k[oa]\b|mikina|serial|netflix|\bfilm|plakat|\bhra\b|\blego\b|hrnek/;
+  var P_OTHER=/war ?zone|\baaron\b|\bdixon\b|kingpin|bullseye|\bfrank\b(?! castle)|bez domova|vanoce na odstrel|nejmocnejsi hrdin|war journal|2099/;
+  var P_VOL=/punisher\s*(max)?[\s:.,\[(#–-]*(?:(?:cislo|kniha|dil|cast|c)\b[\s.]*)?(\d{1,2}|iv|i{1,3})(?:\s*(?:-|–|az|a|\+|,|&)\s*(\d{1,2}|iv|i{1,3}))?(?![\w\/])/;
+  var P_FR=/franku[\s:.,()#–-]*(?:cast|dil|c)?[\s.]*(1|2|ii|i)(?:\s*(?:-|–|a|\+|,|&)\s*(2|ii))?(?!\w)/;
+  var P_TAIL=/^\W*(?:dil\b|cast\b)?[\s.)\]]*(?::\s*[a-z]|–\s*(?!steve dillon|darick robertson)[a-z])/;
+  function pnum(s){return {i:1,ii:2,iii:3,iv:4}[s]||parseInt(s,10);}
+  function punisher(title){
+    var t=strip(String(title||'').slice(0,300)), found=[], m, F='Punisher: Vítej zpátky, Franku';
+    if(t.indexOf('punisher')<0||P_NO.test(t)) return null;
+    PB.forEach(function(b){ if(new RegExp('\\b'+b[0]).test(t)) found.push(b[1]); });
+    if(t.indexOf('zpatky')>=0&&t.indexOf('franku')>=0){
+      m=P_FR.exec(t);
+      if(m&&m[2]) found.push(F+' 1–2');
+      else { m=m||/\b([12])\s*\.\s*(?:cast|dil)\b/.exec(t); found.push(F+(m?' '+pnum(m[1]):'')); }
+    }
+    if(found.length) return found.join(' + ');
+    if(P_OTHER.test(t)) return null;
+    m=P_VOL.exec(t); if(!m) return null;
+    var ennis=t.indexOf('ennis')>=0, a=pnum(m[2]), b=m[3]?pnum(m[3]):a;
+    if(a>b) b=a;
+    if(m[1]){
+      if(a<1||b>10||(b<=4&&!ennis)) return null;
+      if(a!==b) return 'Punisher MAX '+a+'–'+b+' (Garth Ennis, set)';
+      return PB.map(function(x){return x[1];}).filter(function(n){return n.indexOf('Punisher MAX '+a+':')===0;})[0];
+    }
+    if(a<1||b>4||(!ennis&&P_TAIL.test(t.slice(m.index+m[0].length)))) return null;
+    return 'The Punisher '+a+(a===b?' (Garth Ennis)':'–'+b+' (Garth Ennis, set)');
+  }
+  function clean(i){ /* applied to every listing, old history included */
+    if(!i||i.cat!=='Punisher') return i;
+    var n=punisher(i.title); if(!n) return null;
+    var o={}; for(var k in i) o[k]=i[k]; o.title=n; return o;
   }
   var STOP={skladem:1,auction:1,lowest:1,copies:1,check:1};
   function town(i){var w=strip(i.place).split(/[\s,·]+/)[0]||''; return (/^[a-z]{3,}$/.test(w)&&!STOP[w])?w:'';}
@@ -241,7 +281,7 @@ window.SG=(function(){
       });
     });
   }
-  return {norm:norm,cats:cats,render:render,store:store,setAll:setAll,range:range};
+  return {norm:norm,cats:cats,clean:clean,render:render,store:store,setAll:setAll,range:range};
 })();
 </script>
 <script>
@@ -252,7 +292,7 @@ window.SG=(function(){
   var CATS = SG.cats(D.items||[]);
   var SOLD = /vyprod|nedostupn|není skladem|neni skladem|sold out|out of stock/i;
   var AGENT = /agent[\s-]*strachu/i;  /* Agent strachu is out of scope (2026-11-28) */
-  var items = (D.items||[]).filter(function(i){ return !SOLD.test([i.title,i.price_text,i.place].join(' ')) && !AGENT.test(i.title||''); });
+  var items = (D.items||[]).map(SG.clean).filter(Boolean).filter(function(i){ return !SOLD.test([i.title,i.price_text,i.place].join(' ')) && !AGENT.test(i.title||''); });
   var state = {cat:'All', q:'', sort:'name'};
   var fmt = function(n){ return n==null ? '—' : n.toLocaleString('cs-CZ') + ' Kč'; };
 
@@ -377,7 +417,7 @@ window.SG=(function(){
     RUNS.sort(function(a,b){return String(a.timestamp).localeCompare(String(b.timestamp));});
     var ok=RUNS.map(okSites), map={};
     RUNS.forEach(function(r,ri){
-      (r.items||[]).forEach(function(i){
+      (r.items||[]).map(SG.clean).forEach(function(i){
         if(!i||!i.url) return;
         if(/vyprod|nedostupn|není skladem|neni skladem|sold out|out of stock/i.test([i.title,i.price_text,i.place].join(' '))) return;
         if(/agent[\s-]*strachu/i.test(i.title||'')) return;  /* Agent strachu is out of scope */

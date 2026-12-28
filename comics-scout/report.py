@@ -3,6 +3,7 @@
 Usage: python3 report.py results.json history/listings-YYYY-MM-DD.txt
 """
 import json, re, sys, datetime
+from punisher import full_name
 src, dst = sys.argv[1], sys.argv[2]
 d = json.load(open(src, encoding="utf-8"))
 def has(t, *words):
@@ -14,11 +15,8 @@ def cat(title, site="", url=""):
     if "978809079" in url and has(t, "přístav", "pristav", "zatmění", "zatmeni", "trojka"): return "mb"
     if "trojka" in t and "gillen" in t: return "mb"   # Trojka by Kieron Gillen = the Mighty Boys book
     if has(t, "kolosáln", "kolosaln"): return "conan"
-    # Punisher – only vol. 1–4 (volume filter in excluded_punisher); English editions and non-comic items are out
-    if "punisher" in t and not has(t, "omnibus", "complete collection", "marvel knights", "volume", "vol.", "english",
-                                   "anglick", "dvd", "blu-ray", "bluray", "figur", "funko", "triko", "tričko", "mikina",
-                                   "seriál", "serial", "netflix", "film", "plakát", "plakat", "hra ", "lego", "hrnek"):
-        return "punisher"
+    # Punisher – Czech books by Garth Ennis only; all rules are in punisher.py
+    if "punisher" in t: return "punisher" if full_name(title) else None
     # Banda = Czech edition of The Boys (Garth Ennis, Crew); "banda" alone is a common word
     if "banda" in t and not has(t, "muertova", "ztracená banda", "banda lvů") and (
         has(t, "the boys", "theboys", "ennis", "karty jsou rozdan", "komiks", "crew")
@@ -53,11 +51,6 @@ def excluded_conan(title):
         return True
     m = re.search(r"kolosalni\s+conan\s*(?:c\.|vol\.?|kniha|svazek)?\s*(\d{1,2})\b", t)
     return bool(m and int(m.group(1)) != 1)
-# Punisher: only vol. 1–4 are wanted; drop any listing that names volume 5 or higher. Unnumbered listings stay.
-def excluded_punisher(title):
-    t = _plain(title)
-    m = re.search(r"punisher\D{0,12}?(\d{1,2})\b", t)
-    return bool(m and not 1 <= int(m.group(1)) <= 4)
 SOLD_OUT = re.compile(r"vyprod|nedostupn|není skladem|neni skladem|sold out|out of stock|\b(prod[aá]n[oaéeýy]?|prodal[a]?|predan[éeýyáao]?|vypredan[éeýyáao]?|sold|zamluven[oaéeýy]?|rezervov[aá]n[oaéeýy]?)\b", re.I)
 NOISE = ["hell boys","hot boys","star wars","agent jfk","stmívání","garfield","xb-1","fantasy & science","harley","americký upír","comicsy v angličtině","conan doyl","pobřežní piráti","na stopě","crypto"]
 NAMES = {"trhknih":"Trh knih","knihobot":"Knihobot","reknihy":"Reknihy","restorio":"Restorio","antikavion":"Antikavion","bazos":"Bazoš","sbazar":"Sbazar","komiksbazar":"KomiksBazar","antikvariaty":"Antikvariaty.cz","arkham":"Arkham (shop)","ulovknihu":"UlovKnihu","facebook":"Facebook"}
@@ -75,21 +68,21 @@ for site, v in d.items():
             # Out of scope: sold-out / unavailable shop items ("Vyprodáno", "Momentálně nedostupné", "Není skladem", "sold out")
             if SOLD_OUT.search(" ".join(str(it.get(k,"")) for k in ("title","price","place","note","date"))): continue
             if c == "conan" and excluded_conan(t): continue
-            if c == "punisher" and excluded_punisher(t): continue
             if "Poptávka" in it.get("note","") or tl.startswith(("koupím","koupim","sháním","hledám")):
                 wanted.append((NAMES[site], it)); continue
+            if c == "punisher": it = {**it, "title": full_name(t)}   # always the full book name
             if "via Aukro" in it.get("note",""):
                 aukro[c].append(it); continue
             rows[c].setdefault(NAMES[site], []).append(it)
 def line(it, site=None):
     extra = " | ".join(x for x in [it.get("place",""), it.get("date",""), it.get("note","") if "bazar ad" not in it.get("note","") else ""] if x)
-    return f"  {it['title'][:58]:<58} | {it['price']:<12} | {extra:<28} | {it['url']}"
+    return f"  {it['title'][:75]:<58} | {it['price']:<12} | {extra:<28} | {it['url']}"
 today = re.search(r"(\d{4}-\d{2}-\d{2})", dst).group(1)
 out = [f"COMICS SCOUT – ALL FINDINGS – {today}", "="*45,
  "Sites searched: Bazoš, Sbazar, KomiksBazar (ads + antiquarian offers incl. Aukro), Trh knih, Knihobot, Reknihy, Restorio, Antikavion, Antikvariaty.cz, Arkham, UlovKnihu (160+ antikvariáty), Facebook (4 comic groups, newest 8 posts each).",
  "Not checked: Aukro directly (Cloudflare), ComicsDB Bazar (blocks bots), Facebook Marketplace (excluded).",
  "Search noise removed. Prices as listed; Aukro prices may be current auction bids.", ""]
-titles = {"conan":"1) KOLOSÁLNÍ CONAN (Comics Centrum – vol. 1 only)", "crypt":"2) TALES FROM THE CRYPT", "mb":"3) MIGHTY BOYS (Přístav Země / Zatmění, Trojka)", "banda":"4) BANDA (The Boys, Garth Ennis – Czech edition)", "criminal":"5) CRIMINAL (Ed Brubaker & Sean Phillips – Czech edition)", "punisher":"6) PUNISHER (vol. 1–4)"}
+titles = {"conan":"1) KOLOSÁLNÍ CONAN (Comics Centrum – vol. 1 only)", "crypt":"2) TALES FROM THE CRYPT", "mb":"3) MIGHTY BOYS (Přístav Země / Zatmění, Trojka)", "banda":"4) BANDA (The Boys, Garth Ennis – Czech edition)", "criminal":"5) CRIMINAL (Ed Brubaker & Sean Phillips – Czech edition)", "punisher":"6) PUNISHER (Garth Ennis – Czech editions)"}
 for c in ["conan","crypt","mb","banda","criminal","punisher"]:
     out += ["-"*45, titles[c], "-"*45]
     any_ = False

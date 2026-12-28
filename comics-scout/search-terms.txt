@@ -31,9 +31,25 @@ criminal komiks
 criminal phillips
 brubaker phillips
 
-# Punisher – only vol. 1–4 (report.py drops volume 5+ and English editions / non-comic items)
+# Punisher – Czech books by Garth Ennis only (punisher.py drops other writers, English editions and unclear ads)
+punisher ennis
+punisher max
 punisher komiks
 punisher 1
 punisher 2
 punisher 3
 punisher 4
+punisher franku
+punisher na začátku
+punisher irská kuchyně
+punisher matička rus
+punisher dole je nahoře
+punisher otrokáři
+punisher barracuda
+punisher muž z kamene
+punisher vdovy
+punisher dlouhá chladná tma
+punisher valley forge
+punisher od kolébky do hrobu
+punisher svět sovětů
+punisher četa

@@ -52,6 +52,7 @@ All searching is polite: one request per term per site, 2–6 s pauses, sites se
 |---|---|
 | `scout.py` | Searches all sites, prints JSON. Python 3 + `curl`, no other packages. |
 | `report.py` | Turns the JSON into the readable daily file, removes known search noise. |
+| `punisher.py` | Decides which Punisher ads count (Czech books by Garth Ennis only) and gives each its full book name. Used by `report.py` and `chart.py`; the page has the same rules in JavaScript. |
 | `search-terms.txt` | One search term per line – add a title here to include it. |
 | `SKILL.md` | Step-by-step instructions the daily task follows. |
 | `claude_scheduler.txt` | The scheduled task's settings (schedule, notifications, full instructions). |
